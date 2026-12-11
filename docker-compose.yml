@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18-trixie
+    environment:
+      POSTGRES_DB: veriheal
+      POSTGRES_USER: veriheal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-veriheal_local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veriheal -d veriheal"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://veriheal:${POSTGRES_PASSWORD:-veriheal_local}@postgres/veriheal
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  postgres_data: {}
