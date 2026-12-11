@@ -81,6 +81,7 @@
 ---
 
 ## 5. Known Bugs, Blockers & Decisions Log
+- **Groq credential verified.** The Phase 1 adapter completed a live strict-schema request to `openai/gpt-oss-120b`, parsed one claim, and received the remaining-request header. The earlier credential blocker is resolved. This was a connectivity check using a separate example and is excluded from benchmark results.
 - Local CPU run continued after commit `3955cd6`. Checked 272 chunks from pages 1–40 of the 3M filing: all had text and bounding boxes (484 boxes total). The corpus contains 4,163 PDF pages. The first five completed eight-page checkpoints are under `data/processed/chunks/faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d/`. The parser is resumable. Calibration, selected-vector ingestion and the baseline were queued in dependency order; the live baseline needs a local Groq credential. These counts are parser diagnostics, not benchmark results.
 - The Groq client captures rate-limit headers at the HTTP transport so the strict JSON parsing path can observe them. An offline HTTP test verified the outbound model, temperature, strict schema, absence of tools, and the returned request budget.
 - Phase 1 infrastructure verified on local Python 3.12.15 and Docker Engine in Ubuntu WSL. FinanceBench revision `cc39aeb4afdf33909ee1412188bf89035950c2eb`, seed 42. Preserve unknown effective dates as NULL for filings where the source metadata gives only a reporting period. Scope indexes use the actual lifecycle columns available on each table.
