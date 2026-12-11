@@ -49,7 +49,7 @@
 | `scripts/parse_corpus.py`, `src/veriheal/ingestion/` | 1 | Docling chunking with page coordinates and financial features | Full corpus verification pending |
 | `eval/calibration.py`, `scripts/ingest_corpus.py` | 1 | Embedding comparison and selected-vector ingestion | Awaiting parsed corpus |
 | `src/veriheal/experiments.py`, `src/veriheal/generation.py`, `eval/run_static_ablation.py` | 1 | JSONL checkpoints, Groq budget, naive baseline and offline scoring | Checkpoint and budget tests passed, live evaluation pending |
-| `tests/test_phase1.py` | 1 | Split, features, budget, checkpoint and live database checks | 5 tests passed |
+| `tests/test_phase1.py` | 1 | Split, features, budget, checkpoint, strict JSON transport and live database checks | 6 passed in 46.79 s, Ruff passed |
 | `brain.md` | Setup | Persistent project state & metrics ledger | Ready |
 
 ---
@@ -81,6 +81,8 @@
 ---
 
 ## 5. Known Bugs, Blockers & Decisions Log
+- Local CPU run continued after commit `3955cd6`. Checked 272 chunks from pages 1–40 of the 3M filing: all had text and bounding boxes (484 boxes total). The corpus contains 4,163 PDF pages. The first five completed eight-page checkpoints are under `data/processed/chunks/faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d/`. The parser is resumable. Calibration, selected-vector ingestion and the baseline were queued in dependency order; the live baseline needs a local Groq credential. These counts are parser diagnostics, not benchmark results.
+- The Groq client captures rate-limit headers at the HTTP transport so the strict JSON parsing path can observe them. An offline HTTP test verified the outbound model, temperature, strict schema, absence of tools, and the returned request budget.
 - Phase 1 infrastructure verified on local Python 3.12.15 and Docker Engine in Ubuntu WSL. FinanceBench revision `cc39aeb4afdf33909ee1412188bf89035950c2eb`, seed 42. Preserve unknown effective dates as NULL for filings where the source metadata gives only a reporting period. Scope indexes use the actual lifecycle columns available on each table.
 - Full-document CPU conversion consumed 96% of system RAM. The local parser now caps in-flight pages at one and checkpoints each eight-page range. Section and table context can end at a range boundary. Confirm original page coordinates and evaluate citation performance on the resulting corpus. API credential pending. No model-selection or baseline result yet.
 - **2026-12-12 — Feasibility audit and owner decisions.** Research publication and portfolio are the priorities. Develop locally (7.7 GiB usable RAM, Intel Iris Xe), with Colab/Kaggle GPU fallback. Docker CLI was unavailable on PATH and Python 3.12 availability still needs verification. Download datasets automatically in their phases and preserve checksums. Resolve minor inconsistencies autonomously and log them here. Push each verified phase to the existing private GitHub origin and obtain approval before advancing.

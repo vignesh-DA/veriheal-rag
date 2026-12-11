@@ -67,7 +67,7 @@ async def predict(trace, winner, questions):
                 "remaining_daily_requests": remaining,
             }
         )
-        if remaining == "0":
+        if remaining == "0" and row is not pending[-1]:
             raise DailyLimit("Provider daily quota exhausted; saved last response.")
     await engine.dispose()
 

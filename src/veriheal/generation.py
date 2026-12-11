@@ -5,6 +5,7 @@ import os
 import time
 from pathlib import Path
 
+import httpx
 import openai
 import tiktoken
 from dotenv import dotenv_values
@@ -73,10 +74,21 @@ def reserve(path, tokens):
     return 0
 
 
-def generate(prompt, estimated, state_dir):
+def generate(prompt, estimated, state_dir, *, transport=None):
     key = os.getenv("GROQ_API_KEY") or dotenv_values(".env").get("GROQ_API_KEY")
     if not key:
         raise RuntimeError("GROQ_API_KEY is required")
+    headers = {}
+
+    def capture_limits(response):
+        headers.clear()
+        headers.update(response.headers)
+
+    with httpx.Client(transport=transport, event_hooks={"response": [capture_limits]}) as http:
+        return _generate(prompt, estimated, state_dir, key, http, headers)
+
+
+def _generate(prompt, estimated, state_dir, key, http, headers):
     client = ChatOpenAI(
         model=MODEL,
         temperature=0,
@@ -85,7 +97,8 @@ def generate(prompt, estimated, state_dir):
         max_retries=0,
         timeout=90,
         max_completion_tokens=MAX_OUTPUT,
-        include_response_headers=True,
+        http_client=http,
+        use_responses_api=False,
     ).with_structured_output(Answer, method="json_schema", strict=True, include_raw=True)
     path = Path(state_dir) / "groq_budget.json"
     with FileLock(str(path) + ".lock"):
@@ -97,7 +110,6 @@ def generate(prompt, estimated, state_dir):
                 response = client.invoke(prompt)
                 elapsed = time.perf_counter() - started
             except openai.RateLimitError as e:
-                headers = e.response.headers
                 if (
                     headers.get("x-ratelimit-remaining-requests") == "0"
                     or "per day" in str(e).lower()
@@ -106,7 +118,6 @@ def generate(prompt, estimated, state_dir):
                 time.sleep(max(float(headers.get("retry-after", 0)), 2**attempt))
                 continue
             raw = response["raw"]
-            headers = raw.response_metadata.get("headers", {})
             if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + MAX_OUTPUT:
                 time.sleep(60)
             if response["parsing_error"] or response["parsed"] is None:

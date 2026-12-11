@@ -69,3 +69,44 @@ def test_live_schema():
         assert sum(" USING hnsw " in s for s in indexes) == 4
         assert sum(" USING gin " in s for s in indexes) == 6
     engine.dispose()
+
+
+def test_groq_strict_schema_and_headers(tmp_path, monkeypatch):
+    import httpx
+
+    from veriheal.generation import MODEL, generate
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+
+    def respond(request):
+        body = json.loads(request.content)
+        assert body["model"] == MODEL and body["temperature"] == 0
+        assert "tools" not in body
+        assert body["response_format"]["json_schema"]["strict"] is True
+        return httpx.Response(
+            200,
+            headers={"x-ratelimit-remaining-requests": "17"},
+            json={
+                "id": "unit",
+                "object": "chat.completion",
+                "created": 1,
+                "model": MODEL,
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": '{"claims":[]}'},
+                    }
+                ],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 5, "total_tokens": 105},
+            },
+        )
+
+    answer, usage, _, remaining = generate(
+        [("system", "test"), ("human", "test")],
+        100,
+        tmp_path,
+        transport=httpx.MockTransport(respond),
+    )
+    assert answer.claims == []
+    assert remaining == "17" and usage["input_tokens"] == 100
