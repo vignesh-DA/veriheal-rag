@@ -37,7 +37,7 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
-def complete(publish):
+def complete(publish, calibration_zip=None):
     python = sys.executable
     code_sha = git("rev-parse", "HEAD")
     os.environ.update(
@@ -46,10 +46,14 @@ def complete(publish):
         MKL_NUM_THREADS="2",
         PYTHONUNBUFFERED="1",
     )
-    status("Parsing filings", code_sha=code_sha)
-    run(python, "-m", "scripts.parse_corpus")
-    status("Comparing embeddings", code_sha=code_sha)
-    run(python, "-m", "eval.calibration", "--task", "embedding_check")
+    if calibration_zip:
+        status("Checking Colab results", code_sha=code_sha)
+        run(python, "-m", "scripts.colab_calibration", "--results", calibration_zip)
+    else:
+        status("Parsing filings", code_sha=code_sha)
+        run(python, "-m", "scripts.parse_corpus")
+        status("Comparing embeddings", code_sha=code_sha)
+        run(python, "-m", "eval.calibration", "--task", "embedding_check")
     compose = ["wsl", "-d", "Ubuntu", "-u", "root", "--", "docker", "compose"]
     run(*compose, "up", "-d", "--wait", "postgres", "api")
     # Keep this WSL instance alive during Windows-side ingestion and evaluation.
@@ -111,7 +115,7 @@ def complete(publish):
             "commit",
             "--only",
             "-m",
-            "Record verified Phase 1 FinanceBench results",
+            "add phase 1 results",
             "--",
             *files,
         )
@@ -127,12 +131,13 @@ def complete(publish):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--calibration-zip")
     args = parser.parse_args()
     os.chdir(ROOT)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with FileLock(str(OUTPUT / "phase1_driver.lock"), timeout=0):
         try:
-            complete(args.publish)
+            complete(args.publish, args.calibration_zip)
         except Exception as exc:
             status("Stopped", error=type(exc).__name__, context=str(exc)[:350])
             raise

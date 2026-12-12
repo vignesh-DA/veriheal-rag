@@ -46,17 +46,24 @@ def embed_queries(model, texts, name):
     return model.encode([prefix + t for t in texts], normalize_embeddings=True, batch_size=2)
 
 
-def run():
+def run(gpu=None):
     manifest = json.loads(Path("data/corpus_manifest.json").read_text())
     questions = [r for r in read_rows(ROOT / "eval_set.jsonl") if r["split"] == "calibration"]
     docs = sorted(manifest["documents"], key=lambda d: d["logical_doc_key"])
     if not questions:
         raise ValueError("Empty calibration set")
     results = []
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    sha = (
+        gpu["git_sha"]
+        if gpu
+        else subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    )
     for name in MODELS:
-        rev = model_info(name).sha
-        model = SentenceTransformer(name, revision=rev, device="cpu")
+        rev = gpu["revisions"][name] if gpu else model_info(name).sha
+        print(f"Loading {name} @ {rev}", flush=True)
+        model = SentenceTransformer(name, revision=rev, device="cuda" if gpu else "cpu")
+        if gpu:
+            model.float()
         model.max_seq_length = 512
         config = {
             "model": name,
@@ -66,9 +73,11 @@ def run():
             "git_sha": sha,
             "max_length": 512,
         }
+        if gpu:
+            config.update(device=gpu["device"], precision="float32", inputs=gpu["inputs"])
         trace = Checkpoint(ROOT / "traces" / (name.split("/")[-1] + "_calibration.jsonl"), config)
         matrices, metadata = [], []
-        for doc in docs:
+        for number, doc in enumerate(docs, 1):
             rows = list(read_rows(ROOT / "chunks" / (doc["sha256"] + ".jsonl")))
             folder = ROOT / "vectors" / rev
             folder.mkdir(exist_ok=True, parents=True)
@@ -76,14 +85,16 @@ def run():
             if not file.exists():
                 vecs = model.encode(
                     [r["contextualized_text"] for r in rows],
-                    batch_size=2,
+                    batch_size=16 if gpu else 2,
                     normalize_embeddings=True,
+                    show_progress_bar=False,
                 )
                 tmp = file.with_suffix(".part")
                 with tmp.open("wb") as stream:
                     np.save(stream, vecs)
                 tmp.replace(file)
             matrices.append(np.load(file, mmap_mode="r"))
+            print(f"{name} {number}/{len(docs)} {doc['logical_doc_key']}", flush=True)
             metadata.extend(
                 [{(doc["logical_doc_key"], p) for p in r["page_numbers"]} for r in rows]
             )
@@ -118,6 +129,7 @@ def run():
                 },
             }
         )
+        print(results[-1], flush=True)
         del model, matrices
         gc.collect()
     winner = max(
