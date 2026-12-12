@@ -38,12 +38,8 @@ def scores(hits, positive_pages, relevant_chunks):
 
 
 def embed_queries(model, texts, name):
-    prefix = (
-        "Instruct: Retrieve financial filing passages that answer the question.\nQuery: "
-        if name.startswith("Qwen/")
-        else ""
-    )
-    return model.encode([prefix + t for t in texts], normalize_embeddings=True, batch_size=2)
+    options = {"prompt_name": "query"} if name.startswith("Qwen/") else {}
+    return model.encode(texts, normalize_embeddings=True, batch_size=2, **options)
 
 
 def run(gpu=None):
@@ -72,6 +68,7 @@ def run(gpu=None):
             "split": "calibration",
             "git_sha": sha,
             "max_length": 512,
+            "query_prompt": "query" if name.startswith("Qwen/") else None,
         }
         if gpu:
             config.update(device=gpu["device"], precision="float32", inputs=gpu["inputs"])
@@ -142,7 +139,13 @@ def run(gpu=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task", required=True, choices=["embedding_check"])
-    parser.parse_args()
+    parser.add_argument("--task", required=True, choices=["embedding_check", "abstention_sweep"])
+    args = parser.parse_args()
+    if args.task == "abstention_sweep":
+        from eval.phase2_calibration import OUT, calibrate
+
+        OUT.mkdir(parents=True, exist_ok=True)
+        calibrate()
+        raise SystemExit(0)
     with FileLock(str(ROOT / "calibration.lock"), timeout=0):
         run()

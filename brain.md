@@ -7,8 +7,8 @@
 
 ## 1. Current Status
 - **Commit style:** Keep messages short and natural. Use plain language to say what changed.
-- **Active Phase:** Phase 1 — Scaffold, Schema, Docling Ingestion & Naive Baseline
-- **Overall Progress:** Phase 1 verified. Awaiting owner review.
+- **Active Phase:** Phase 2 — Fail-Closed Core, AST Math & Decoupled Claim Verification
+- **Overall Progress:** Phase 1 verified. Phase 2 approved. CUAD indexing and the checkpointed evaluation are in progress.
 - **Last Updated:** 2026-12-12
 - **Starting Git Commit:** `39e71a3b8445db509ac55db04519ffdcabd2c446`
 
@@ -112,4 +112,26 @@ Recorded 2026-12-12T13:01:38+05:30. FinanceBench revision `cc39aeb4afdf33909ee14
 ---
 
 ## 6. Next Session Handoff Prompt
-> Present Phase 1 results for owner review. Await explicit approval for Phase 2.
+> Check the Phase 2 worker logs and saved query checkpoints. Verify all 258 test IDs in each stage before reporting Table 1.
+
+### Phase 1 baseline diagnostic (2026-12-12)
+
+The locked trace has 33 questions, 17 abstentions and 16 answered questions. Lockheed contributed two claims. HHEM accepted Amcor packaging (01148) and rejected 16 of 17 claims. The following is a manual primary classification against the cited excerpts. A thresholded score cannot establish its own cause.
+
+| Primary finding | Count | FinanceBench IDs and evidence |
+|---|---:|---|
+| Extrinsic scope error | 2 | 02987 uses Activision segment revenue as consolidated revenue. 00460 uses Best Buy domestic-format counts for the whole chain. Both calculations are internally consistent with the wrong operands. |
+| Numerical derivation or unit conversion | 9 | 00684 margins from gross profit and sales, 05718 millions to billions, 04254 EBITDA sum, 03473 ROA from income and balance sheet totals, 10136 retention from dividend and EPS, 00669 changes in sales and cost, 00711 inventory turnover, 03718 claim 2 CAGR, 04302 three-year average. A derivation label identifies the operation, without certifying the answer. In particular 00669 describes the accounting movement and omits the gold answer’s business drivers. |
+| Compound summary or interpretive scope | 3 | 01936 combines liability composition, classification and timing and omits the requested employee share. 00956 combines four figures and a growth judgment. 02049 generalizes a VaR change to overall risk. |
+| Direct table reading | 2 | 01346 cites a flattened row explicitly labeled 20% change, with an ambiguous prior-year cell. 03718 claim 1 exactly matches both sales totals. |
+| Demonstrable scorer truncation | 0 | The pinned HHEM predict implementation tokenizes the formatted pair with padding and no truncation. Retrieval chunk boundaries can remove context upstream. |
+
+Phase 1 used a manually prefixed financial query instruction and unprefixed stored documents. The pinned Qwen model's named query prompt differs. The published 45.45% Recall@5 and 66.70 ms apply to the original instruction. New query encodings use the named query prompt. Phase 1 P95 of 64.73 s sums retrieval and successful request duration. Explicit pacing and backoff occurred outside the timer. Historical wait durations were never captured.
+
+
+### Phase 2 execution record
+
+- Sampled 150 answerable and 150 annotated empty-answer CUAD questions from the official release. Eight contracts supply 38/37 positive/negative calibration questions and 24 other contracts supply 112/113 test questions. Negatives have a category answered in another contract of the same split and are ranked by overlap between its definition and the target contract. The minimum observed overlap is 2/3. Source SHA-256 is `ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae`. The prepared split SHA-256 is `2520769d7ec885135dce044dc9689c98fbd701d0747547cd7faf3108c7ac83e0`.
+- CUAD retrieval is scoped to the contract named by the task. FinanceBench searches its full tenant. PostgreSQL returned 20 candidates in the live RRF smoke test. The reranker uses raw logits from `BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`. For threshold selection, maximize balanced accuracy and break ties toward the higher threshold. Rerank uses 86 calibration queries. NLI uses 17 calibration excerpts paired with manually written entailed and contradicted statements (34 labels).
+- Phase 2 compares the same atomic prompt across all four stages. Dense and hybrid generations are checkpointed. Gated and verified stages reuse eligible hybrid outputs for paired comparisons. A single failed claim abstains the entire answer. Risk is the fraction of answered queries with any HHEM-rejected claim. Coverage uses all 258 eligible questions. Math accuracy measures grounded arithmetic consistency of emitted calculations. It is distinct from gold financial answer correctness.
+- Live Groq calibration smoke on 01254 returned one dividend claim with an exact quote, 411 input tokens and 236 output tokens. Its inference time was 1425 ms and measured explicit backoff was zero. Wire tests caught ChatGroq changing 0 to epsilon and verified the corrected serialized temperature. Local tests exercised checkpoint recovery with synthetic outputs. Thresholds and Table 1 require completed real traces.

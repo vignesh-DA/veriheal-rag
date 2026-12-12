@@ -1,0 +1,87 @@
+[
+  {
+    "query_id": "financebench_id_03029",
+    "entailed": "3M reported net income including noncontrolling interests of $5,363 million in 2018.",
+    "contradicted": "3M reported net income including noncontrolling interests of $4,869 million in 2018."
+  },
+  {
+    "query_id": "financebench_id_04672",
+    "entailed": "3M held $2,853 million in cash and cash equivalents at year-end 2018.",
+    "contradicted": "3M held $3,053 million in cash and cash equivalents at year-end 2018."
+  },
+  {
+    "query_id": "financebench_id_03069",
+    "entailed": "AMD's 2015 net revenue was $3,991 million.",
+    "contradicted": "AMD's 2015 net revenue was $5,506 million."
+  },
+  {
+    "query_id": "financebench_id_02981",
+    "entailed": "Corning recorded net sales of $14,082 million in 2021.",
+    "contradicted": "Corning recorded net sales of $11,503 million in 2021."
+  },
+  {
+    "query_id": "financebench_id_02119",
+    "entailed": "Tangible book value per share rose 10% year over year.",
+    "contradicted": "Tangible book value per share fell 10% year over year."
+  },
+  {
+    "query_id": "financebench_id_01254",
+    "entailed": "The annual dividend was $0.01 per share throughout 2022.",
+    "contradicted": "The annual dividend was $0.10 per share throughout 2022."
+  },
+  {
+    "query_id": "financebench_id_04080",
+    "entailed": "Nike reported cost of sales of $24,576 million in 2021.",
+    "contradicted": "Nike reported cost of sales of $21,162 million in 2021."
+  },
+  {
+    "query_id": "financebench_id_00283",
+    "entailed": "Pfizer expected approximately $700 million in costs to separate Upjohn.",
+    "contradicted": "Pfizer expected approximately $70 million in costs to separate Upjohn."
+  },
+  {
+    "query_id": "financebench_id_00724",
+    "entailed": "Pfizer's US quarterly revenues fell 45% year over year.",
+    "contradicted": "Pfizer's US quarterly revenues rose 45% year over year."
+  },
+  {
+    "query_id": "WestPharmaceuticalServicesInc_20200116_8-K_EX-10.1_11947529_EX-10.1_Supply Agreement__Expiration Date",
+    "entailed": "The termination date is December 31, 2023.",
+    "contradicted": "The termination date is December 31, 2024."
+  },
+  {
+    "query_id": "N2KINC_10_16_1997-EX-10.16-SPONSORSHIP AGREEMENT__Anti-Assignment",
+    "entailed": "An assignment outside the permitted terms is void.",
+    "contradicted": "An assignment outside the permitted terms remains valid."
+  },
+  {
+    "query_id": "CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT__Agreement Date",
+    "entailed": "The agreement date is February 1, 2020.",
+    "contradicted": "The agreement date is February 1, 2021."
+  },
+  {
+    "query_id": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT__Effective Date",
+    "entailed": "The effective date is April 6, 2014.",
+    "contradicted": "The effective date is April 16, 2014."
+  },
+  {
+    "query_id": "TELKOMSALTD_01_30_2003-EX-10-LICENCE AND MAINTENANCE AGREEMENT__License Grant",
+    "entailed": "The territory covers countries in Africa.",
+    "contradicted": "The territory covers only countries in Europe."
+  },
+  {
+    "query_id": "LECLANCHE\u0301 S.A. - JOINT DEVELOPMENT AND MARKETING AGREEMENT__Anti-Assignment",
+    "entailed": "An assignment violating this section is void.",
+    "contradicted": "An assignment violating this section is valid."
+  },
+  {
+    "query_id": "CORALGOLDRESOURCES,LTD_05_28_2020-EX-4.1-CONSULTING AGREEMENT__Cap On Liability",
+    "entailed": "Both parties exclude liability for consequential loss.",
+    "contradicted": "Both parties accept liability for consequential loss."
+  },
+  {
+    "query_id": "VIOLINMEMORYINC_12_12_2012-EX-10.14-SPONSORSHIP AGREEMENT__Agreement Date",
+    "entailed": "The agreement date is June 13, 2012.",
+    "contradicted": "The agreement date is July 13, 2012."
+  }
+]

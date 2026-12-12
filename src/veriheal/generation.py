@@ -5,13 +5,17 @@ import os
 import time
 from pathlib import Path
 
+import groq
 import httpx
 import openai
 import tiktoken
 from dotenv import dotenv_values
 from filelock import FileLock
+from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel
+
+from veriheal.verification import AtomicClaimsResponse
 
 MODEL = "openai/gpt-oss-120b"
 MAX_OUTPUT = 1200
@@ -35,14 +39,25 @@ class DailyLimit(Exception):
     pass
 
 
-def messages(question, evidence):
+ATOMIC_SYSTEM = (
+    "Answer only from the supplied evidence. Return one atomic factual proposition per claim, "
+    "one source_id and one continuous verbatim_quote from its raw text. For derived numbers "
+    "include a calculation with a plain decimal expression using + - * / and parentheses "
+    "and the decimal result stated in the claim. All operands must occur in the quote. "
+    "Otherwise use null for calculation. Return empty claims if evidence is insufficient."
+)
+
+
+def messages(question, evidence, *, atomic=False):
+    system = ATOMIC_SYSTEM if atomic else SYSTEM
+    schema = AtomicClaimsResponse if atomic else Answer
     encoder = tiktoken.get_encoding("o200k_harmony")
 
     # Count the schema and reserve 256 tokens for chat framing.
     def size(payload):
         return 256 + sum(
             len(encoder.encode_ordinary(t))
-            for t in [SYSTEM, Answer.model_json_schema().__str__(), payload]
+            for t in [system, schema.model_json_schema().__str__(), payload]
         )
 
     selected = []
@@ -56,7 +71,7 @@ def messages(question, evidence):
     count = size(payload)
     if count >= 4500:
         raise ValueError("Question exceeds prompt budget")
-    return [("system", SYSTEM), ("human", payload)], selected, count
+    return [("system", system), ("human", payload)], selected, count
 
 
 def reserve(path, tokens):
@@ -74,7 +89,7 @@ def reserve(path, tokens):
     return 0
 
 
-def generate(prompt, estimated, state_dir, *, transport=None):
+def generate(prompt, estimated, state_dir, *, transport=None, atomic=False):
     key = os.getenv("GROQ_API_KEY") or dotenv_values(".env").get("GROQ_API_KEY")
     if not key:
         raise RuntimeError("GROQ_API_KEY is required")
@@ -85,46 +100,70 @@ def generate(prompt, estimated, state_dir, *, transport=None):
         headers.update(response.headers)
 
     with httpx.Client(transport=transport, event_hooks={"response": [capture_limits]}) as http:
-        return _generate(prompt, estimated, state_dir, key, http, headers)
+        return _generate(prompt, estimated, state_dir, key, http, headers, atomic)
 
 
-def _generate(prompt, estimated, state_dir, key, http, headers):
-    client = ChatOpenAI(
-        model=MODEL,
-        temperature=0,
-        api_key=key,
-        base_url="https://api.groq.com/openai/v1",
-        max_retries=0,
-        timeout=90,
-        max_completion_tokens=MAX_OUTPUT,
-        http_client=http,
-        use_responses_api=False,
-    ).with_structured_output(Answer, method="json_schema", strict=True, include_raw=True)
+def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
+    if atomic:
+        groq_model = ChatGroq(
+            model=MODEL,
+            temperature=0,
+            api_key=key,
+            max_retries=0,
+            timeout=90,
+            max_tokens=MAX_OUTPUT,
+            http_client=http,
+        )
+        # ChatGroq converts zero to epsilon at construction. Keep the wire value pinned.
+        groq_model.temperature = 0.0
+        client = groq_model.with_structured_output(
+            AtomicClaimsResponse, method="json_schema", strict=True, include_raw=True
+        )
+    else:
+        client = ChatOpenAI(
+            model=MODEL,
+            temperature=0,
+            api_key=key,
+            base_url="https://api.groq.com/openai/v1",
+            max_retries=0,
+            timeout=90,
+            max_completion_tokens=MAX_OUTPUT,
+            http_client=http,
+            use_responses_api=False,
+        ).with_structured_output(Answer, method="json_schema", strict=True, include_raw=True)
     path = Path(state_dir) / "groq_budget.json"
+    backoff_ms = 0.0
+
+    def pause(seconds):
+        nonlocal backoff_ms
+        start = time.perf_counter()
+        time.sleep(seconds)
+        backoff_ms += (time.perf_counter() - start) * 1000
+
     with FileLock(str(path) + ".lock"):
         for attempt in range(7):
             while wait := reserve(path, estimated + MAX_OUTPUT):
-                time.sleep(wait)
+                pause(wait)
             try:
                 started = time.perf_counter()
                 response = client.invoke(prompt)
                 elapsed = time.perf_counter() - started
-            except openai.RateLimitError as e:
+            except (openai.RateLimitError, groq.RateLimitError) as e:
                 if (
                     headers.get("x-ratelimit-remaining-requests") == "0"
                     or "per day" in str(e).lower()
                 ):
                     raise DailyLimit("Provider daily quota exhausted") from e
-                time.sleep(max(float(headers.get("retry-after", 0)), 2**attempt))
+                pause(max(float(headers.get("retry-after", 0)), 2**attempt))
                 continue
             raw = response["raw"]
             if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + MAX_OUTPUT:
-                time.sleep(60)
+                pause(60)
             if response["parsing_error"] or response["parsed"] is None:
                 raise ValueError("Invalid strict JSON response") from response["parsing_error"]
             return (
                 response["parsed"],
-                raw.usage_metadata,
+                {**raw.usage_metadata, "rate_limit_backoff_ms": backoff_ms},
                 elapsed,
                 headers.get("x-ratelimit-remaining-requests"),
             )

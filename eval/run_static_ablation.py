@@ -63,6 +63,8 @@ async def predict(trace, winner, questions):
                 "evidence": selected,
                 "prompt_tokens": usage["input_tokens"],
                 "completion_tokens": usage["output_tokens"],
+                "inference_latency_ms": seconds * 1000,
+                "rate_limit_backoff_ms": usage["rate_limit_backoff_ms"],
                 "stage_latency_ms": {"retrieval": retrieval_ms, "generation": seconds * 1000},
                 "remaining_daily_requests": remaining,
             }
@@ -162,8 +164,13 @@ def run():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--stage", choices=["naive"], required=True)
-    parser.parse_args()
+    parser.add_argument("--stage", choices=["naive", "all"], required=True)
+    args = parser.parse_args()
+    if args.stage == "all":
+        from eval.phase2_ablation import run as ablation
+
+        ablation()
+        raise SystemExit(0)
     try:
         with FileLock(str(ROOT / "baseline.lock"), timeout=0):
             run()

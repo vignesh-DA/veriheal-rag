@@ -3,9 +3,20 @@ name = "veriheal"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "fastapi", "uvicorn", "sqlalchemy[asyncio]>=2,<3", "psycopg[binary]>=3,<4",
-  "pgvector>=0.5.1", "alembic", "pydantic-settings", "langchain-openai",
-  "tiktoken", "httpx", "numpy", "filelock",
+  "fastapi",
+  "uvicorn",
+  "sqlalchemy[asyncio]>=2,<3",
+  "psycopg[binary]>=3,<4",
+  "pgvector>=0.5.1",
+  "alembic",
+  "pydantic-settings",
+  "langchain-openai",
+  "tiktoken",
+  "httpx",
+  "numpy",
+  "filelock",
+  "langchain-groq>=1.2.1",
+  "matplotlib>=3.11.2",
 ]
 
 [project.optional-dependencies]
