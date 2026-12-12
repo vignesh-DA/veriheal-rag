@@ -1,0 +1,37 @@
+{
+  "cache": {
+    "dataset": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+    "chunks": "6bd741f5185e6376eb710abdc4845f19470d793834fbc6c8fea08a671c6af1fb",
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "hardware": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "seed": 42,
+    "device": "cpu",
+    "split": "calibration",
+    "questions": "eb8baa8ee6af567eadd60fa164886232065c9270526cc99ba21751d362940f69",
+    "query_prompt": "query",
+    "max_length": 512,
+    "experiment": "E10",
+    "tau_cache": 0.6469484567642212,
+    "trace": "9e57a2214e375f42e6049458e7c799500fe3227ceff3c7ee24f8320c80594096",
+    "objective": "Maximum recall at zero observed false positives",
+    "git_sha": "7d44ba475ecf88e8e739e0998da2893cf63bed96"
+  },
+  "thresholds": {
+    "tau_rerank": -2.146930694580078,
+    "tau_nli": 0.30665290355682373,
+    "split": "calibration",
+    "retrieval": "c0b6ceffcc6c00d0e9719bc8f4a9ef3598d00df142da3524ca23b1a10940d918",
+    "nli": "be269f709aea412aa1e6e464394ee3b6bc82eeb4687ab953a03cf766e24c2653",
+    "objective": "balanced accuracy; highest threshold on ties",
+    "reranker": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "hhem": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8"
+  },
+  "generator": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "verifier": "vectara/hallucination_evaluation_model",
+  "corpus_version": 1,
+  "experiment": "E11",
+  "suite": "7a709fa7f4e32b6e79ceda3c49987c0e87cd496bedf3b0bec25ab17863853512"
+}

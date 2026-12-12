@@ -1,0 +1,18 @@
+{
+  "dataset": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "chunks": "6bd741f5185e6376eb710abdc4845f19470d793834fbc6c8fea08a671c6af1fb",
+  "model": "Qwen/Qwen3-Embedding-0.6B",
+  "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "hardware": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "seed": 42,
+  "device": "cpu",
+  "split": "calibration",
+  "questions": "eb8baa8ee6af567eadd60fa164886232065c9270526cc99ba21751d362940f69",
+  "query_prompt": "query",
+  "max_length": 512,
+  "experiment": "E10",
+  "tau_cache": 0.6469484567642212,
+  "trace": "9e57a2214e375f42e6049458e7c799500fe3227ceff3c7ee24f8320c80594096",
+  "objective": "Maximum recall at zero observed false positives",
+  "git_sha": "7d44ba475ecf88e8e739e0998da2893cf63bed96"
+}
