@@ -61,6 +61,12 @@
 
 ### Phase 1 verified runs
 
+[Paper protocol](paper_artifacts/PROTOCOL.md) applies through Phase 6. [Embedding table](paper_artifacts/tables/t1_embedding_calibration.md) | [Claim audit](paper_artifacts/tables/t1b_phase1_error_audit.md) | [Lockheed evidence](paper_artifacts/examples/phase1_hhem_table_failure.json)
+
+- E1-E3 share 28 PDFs and 24,973 chunks. [SHA-256 manifest and splits](data/corpus_manifest.json). All source PDF hashes and final per-document JSONL counts checked during backfill.
+- E1 and E2 used a Tesla T4, float32, maximum sequence length 512, without reranking or NLI thresholds. E3 used the pinned E2 revision with local retrieval and HHEM, hosted Groq generation and no reranking gate. E3 did not record the exact hardware or separate backoff durations. Leave them unknown.
+- The first audit export stopped because the commentary mentions 00669 twice. The corrected export uses the enumerated IDs and checks the full multiset of rejected claims. The Lockheed example shows the cited row and the first claim. Individual HHEM scores were unavailable.
+
 Recorded 2026-12-12T13:01:38+05:30. FinanceBench revision `cc39aeb4afdf33909ee1412188bf89035950c2eb`, seed 42. Verified 28 documents and 24973 database chunks.
 
 - E1 used BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181 on calibration (n=11), code `b18099ba4b29d4eed4a80531e9c36bcc6924724d`, metrics `{"recall5": 0.18181818181818182, "recall20": 0.45454545454545453, "ndcg10": 0.11256438552814622, "latency_ms": 139.8648862727069}`, trace `data/processed/traces/bge-m3_calibration.jsonl`.
