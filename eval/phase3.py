@@ -121,11 +121,18 @@ def phase2_ready(shared):
             raise ValueError("Malformed Phase 2 predictions")
         return ids
 
+    # The prediction files can finish long before scoring and the final tests.
+    brain = shared.parent.parent / "brain.md"
+    if not brain.is_file() or "- [x] **Phase 2:**" not in brain.read_text(encoding="utf8"):
+        return False
+    if not (base / "ablation.json").is_file():
+        return False
     expected = keys("dense_test")
     return (
         len(expected) == 258
         and keys("predictions_naive") == expected
         and keys("predictions_hybrid") == expected
+        and all(keys("test_" + s) == expected for s in ("naive", "hybrid", "gate", "verified"))
     )
 
 
