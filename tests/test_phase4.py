@@ -4,18 +4,20 @@ import hashlib
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+import pytest
 from sqlalchemy import select
 from test_phase3a import AS_OF, QUERY, V, hit, isolated, save, setup
 
+from eval.bench_healing import replay_publication
 from veriheal.db.models import Chunk, Claim
-from veriheal.healing.continuous import Healing
 from veriheal.healing.nli import contradiction
-from veriheal.healing.repair_worker import on_cache_request, repair, scheduled
-from veriheal.ingestion.version_manager import publish, stage
+from veriheal.healing.repair_worker import on_cache_request, scheduled
+from veriheal.ingestion.version_manager import stage
 from veriheal.verification import AtomicClaim, Calculation
 
 
-def test_mocked_publication_and_surgical_repair():
+@pytest.mark.parametrize(("policy", "k"), [("lazy", 10), ("eager", 20), ("hybrid", 50)])
+def test_mocked_publication_and_surgical_repair(policy, k):
     async def check(engine, t):
         old, c = await setup(engine, t)
         rid = await save(engine, t, c)
@@ -48,16 +50,7 @@ def test_mocked_publication_and_surgical_repair():
                 }
             ],
         )
-        nli = Mock()
-        nli.predict.return_value = []
-        worker = Healing(nli, Mock(), tau_contra=0.9, tau_rerank=0)
-        await publish(engine, t, did, expected_version=2, healing=worker)
-        assert await hit(engine, t) is None
         async with engine.connect() as db:
-            stale = (
-                (await db.execute(select(Claim).where(Claim.response_id == rid))).mappings().one()
-            )
-            assert stale.status == "STALE" and stale.invalid_at
             cid = await db.scalar(select(Chunk.chunk_id).where(Chunk.doc_id == did))
         fixed = AtomicClaim(
             text="The difference is INR 7.",
@@ -66,11 +59,49 @@ def test_mocked_publication_and_surgical_repair():
             calculation=Calculation(expression="10-3", result="7"),
         )
         generator = AsyncMock(return_value=(fixed, V))
-        await repair(engine, t, "lazy", generator, None, 0.5)
-        generator.assert_not_awaited()
-        assert await on_cache_request(
-            engine, t, AS_OF, QUERY, V, tau_cache=1, generate=generator, verifier=None, tau_nli=0.5
+        nli = Mock()
+        nli.predict.return_value = []
+        invalidated, _ = await replay_publication(
+            engine,
+            t,
+            did,
+            2,
+            policy=policy,
+            k=k,
+            response_ids={"fixture": rid},
+            nli=nli,
+            reranker=Mock(),
+            thresholds={"tau_contradict": 0.9, "tau_rerank": 0, "tau_nli": 0.5},
+            generate=generator,
+            verifier=None,
         )
+        assert invalidated == {"fixture"}
+        async with engine.connect() as db:
+            stale = (
+                (
+                    await db.execute(
+                        select(Claim).where(Claim.response_id == rid, Claim.statement == c.text)
+                    )
+                )
+                .mappings()
+                .one()
+            )
+            assert stale.status == ("STALE" if policy == "lazy" else "RETIRED")
+            assert stale.invalid_at
+        if policy == "lazy":
+            assert await hit(engine, t) is None
+            generator.assert_not_awaited()
+            assert await on_cache_request(
+                engine,
+                t,
+                AS_OF,
+                QUERY,
+                V,
+                tau_cache=1,
+                generate=generator,
+                verifier=None,
+                tau_nli=0.5,
+            )
         assert (await hit(engine, t))["answer"] == fixed.text
         generator.assert_awaited_once()
         async with engine.connect() as db:

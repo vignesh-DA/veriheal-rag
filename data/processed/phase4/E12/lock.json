@@ -1,0 +1,15 @@
+{
+  "experiment": "E12",
+  "dataset": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "split": "calibration",
+  "seed": 42,
+  "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+  "model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+  "git_sha": "6912e1cb9a3ac443e277c7677aca23d4d3a6dc66",
+  "hardware": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "pairs": "9a5a5031f9259f798c016a479dfb035e9dd286e4cceadc1dc83e77090d36989f",
+  "tau_contradict": 0.83837890625,
+  "balanced_accuracy": 0.921875,
+  "trace": "b421f71acf44d3a418f036b87b7a01762252ca080c1d18b653de9ae27d10883c",
+  "objective": "balanced accuracy, highest threshold on ties, contradiction argmax"
+}

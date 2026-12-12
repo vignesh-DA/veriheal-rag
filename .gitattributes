@@ -1,0 +1,6 @@
+# Preserve the byte hashes recorded for immutable experiment inputs and traces.
+data/rbi_amendments.json -text
+data/processed/phase4/*.pages.jsonl -text
+data/processed/phase4/E12/*.json* -text
+data/processed/phase3/chunks.jsonl -text
+data/processed/phase4/E12/lock.json whitespace=trailing-space,cr-at-eol
