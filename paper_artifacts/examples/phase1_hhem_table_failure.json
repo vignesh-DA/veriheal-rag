@@ -1,0 +1,35 @@
+{
+  "experiment": "E3",
+  "dataset": "FinanceBench",
+  "revision": "cc39aeb4afdf33909ee1412188bf89035950c2eb",
+  "seed": 42,
+  "trace": "data/processed/traces/phase1_naive_test.jsonl",
+  "run_id": "8afe7029303212eaaba4012903b7f25650e2a1c274d09cf9cab4d381fdc56fb8",
+  "split": "test",
+  "git_sha": "b18099ba4b29d4eed4a80531e9c36bcc6924724d",
+  "query_id": "financebench_id_03718",
+  "generator": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "verifier": "vectara/hallucination_evaluation_model",
+  "verifier_revision": "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8",
+  "claims_rejected": 2,
+  "embedding": "Qwen/Qwen3-Embedding-0.6B",
+  "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "threshold": 0.5,
+  "claim_number": 1,
+  "claim": {
+    "text": "Lockheed Martin's total net sales were $65,398 million in FY2020 and $65,984 million in FY2022.",
+    "sources": [
+      "bf0ea8e8-04e1-579b-8a69-85f57f277180"
+    ]
+  },
+  "evidence": {
+    "id": "bf0ea8e8-04e1-579b-8a69-85f57f277180",
+    "text": "Lockheed Martin Corporation Consolidated Statements of Earnings (in millions, except per share data)\n| - |\n| Net sales, Years Ended December 31,.2022 = . Net sales, Years Ended December 31,.2021 = . Net sales, Years Ended December 31,.2020 = . Products, Years Ended December 31,.2022 = $ 55,466. Products, Years Ended December 31,.2021 = $ 56,435. Products, Years Ended December 31,.2020 = $ 54,928. Services, Years Ended December 31,.2022 = 10,518. Services, Years Ended December 31,.2021 = 10,609. Services, Years Ended December 31,.2020 = 10,470. Total net sales, Years Ended December 31,.2022 = 65,984. Total net sales, Years Ended December 31,.2021 = 67,044. Total net sales, Years Ended December 31,.2020 = 65,398. Cost of sales, Years Ended December 31,.2022 = . Cost of sales, Years Ended December 31,.2021 = . Cost of sales, Years Ended December 31,.2020 = . Products, Years Ended December 31,.2022 =",
+    "pages": [
+      63
+    ],
+    "doc": "LOCKHEEDMARTIN_2022_10K"
+  },
+  "manual_review": "Table-reading false negative. Both sales totals and their units match the cited row. All claims in this response were rejected. The trace records no individual HHEM probabilities. This review excludes the separate CAGR claim."
+}

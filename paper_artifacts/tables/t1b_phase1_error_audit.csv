@@ -1,0 +1,6 @@
+Experiment,Primary finding,Flagged claims,FinanceBench query ID and claim number
+E3,Extrinsic scope error,2,"financebench_id_02987#1, financebench_id_00460#1"
+E3,Numerical derivation or unit conversion,9,"financebench_id_00684#1, financebench_id_05718#1, financebench_id_04254#1, financebench_id_03473#1, financebench_id_10136#1, financebench_id_00669#1, financebench_id_00711#1, financebench_id_03718#2, financebench_id_04302#1"
+E3,Compound summary or interpretive scope,3,"financebench_id_01936#1, financebench_id_00956#1, financebench_id_02049#1"
+E3,Direct table reading,2,"financebench_id_01346#1, financebench_id_03718#1"
+E3,Demonstrable scorer truncation,0,None
