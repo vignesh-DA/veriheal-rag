@@ -1,9 +1,11 @@
 """Free-tier generation with durable conservative reservation of request and token budgets."""
 
 import json
+import logging
 import os
 import time
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import groq
@@ -20,6 +22,8 @@ from veriheal.verification import AtomicClaimsResponse
 
 MODEL = "openai/gpt-oss-120b"
 MAX_OUTPUT = 1200
+HTTP_TIMEOUT = 60
+LOG = logging.getLogger(__name__)
 SYSTEM = (
     "Answer the financial question using only the supplied filing excerpts. "
     "Return each factual statement with the source IDs supporting it. "
@@ -107,8 +111,22 @@ def generate(prompt, estimated, state_dir, *, transport=None, atomic=False):
         headers.clear()
         headers.update(response.headers)
 
-    with httpx.Client(transport=transport, event_hooks={"response": [capture_limits]}) as http:
+    with httpx.Client(
+        transport=transport, timeout=HTTP_TIMEOUT, event_hooks={"response": [capture_limits]}
+    ) as http:
         return _generate(prompt, estimated, state_dir, key, http, headers, atomic)
+
+
+def retry_after_seconds(value):
+    if not value:
+        return 0.0
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        try:
+            return max(0.0, parsedate_to_datetime(value).timestamp() - time.time())
+        except (TypeError, ValueError, OverflowError):
+            return 0.0
 
 
 def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
@@ -118,7 +136,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
             temperature=0,
             api_key=key,
             max_retries=0,
-            timeout=90,
+            timeout=HTTP_TIMEOUT,
             max_tokens=MAX_OUTPUT,
             http_client=http,
         )
@@ -134,7 +152,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
             api_key=key,
             base_url="https://api.groq.com/openai/v1",
             max_retries=0,
-            timeout=90,
+            timeout=HTTP_TIMEOUT,
             max_completion_tokens=MAX_OUTPUT,
             http_client=http,
             use_responses_api=False,
@@ -142,8 +160,9 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
     path = Path(state_dir) / "groq_budget.json"
     backoff_ms = 0.0
 
-    def pause(seconds):
+    def pause(seconds, reason):
         nonlocal backoff_ms
+        LOG.warning("Groq waiting %.1fs (%s)", seconds, reason)
         start = time.perf_counter()
         time.sleep(seconds)
         backoff_ms += (time.perf_counter() - start) * 1000
@@ -152,10 +171,13 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
         limits_path = Path(state_dir) / "groq_limits.json"
         prior = json.loads(limits_path.read_text()) if limits_path.exists() else {}
         provider_limit = prior.get("requests_per_day")
+        invalid_responses = 0
         for attempt in range(7):
             while wait := reserve(path, estimated + MAX_OUTPUT, daily_request_cap(provider_limit)):
-                pause(wait)
+                pause(wait, "local minute budget")
             try:
+                headers.clear()
+                LOG.info("Groq request attempt %d/7, HTTP timeout %ds", attempt + 1, HTTP_TIMEOUT)
                 started = time.perf_counter()
                 response = client.invoke(prompt)
                 elapsed = time.perf_counter() - started
@@ -165,7 +187,27 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
                     or "per day" in str(e).lower()
                 ):
                     raise DailyLimit("Provider daily quota exhausted") from e
-                pause(max(float(headers.get("retry-after", 0)), 2**attempt))
+                retry_after = retry_after_seconds(headers.get("retry-after"))
+                if attempt == 6:
+                    LOG.error("Groq returned HTTP 429 on the final attempt")
+                    raise
+                pause(max(retry_after, 2**attempt), f"HTTP 429, Retry-After {retry_after:.1f}s")
+                continue
+            except (openai.APITimeoutError, groq.APITimeoutError):
+                LOG.warning("Groq request timed out after the %ds HTTP limit", HTTP_TIMEOUT)
+                if attempt == 6:
+                    raise
+                pause(2**attempt, "HTTP timeout retry")
+                continue
+            except (openai.BadRequestError, groq.BadRequestError) as error:
+                body = error.body if isinstance(error.body, dict) else {}
+                details = body.get("error", body)
+                if not isinstance(details, dict) or details.get("code") != "json_validate_failed":
+                    raise
+                invalid_responses += 1
+                LOG.warning("Groq rejected generated JSON (%d/3)", invalid_responses)
+                if invalid_responses >= 3 or attempt == 6:
+                    raise RuntimeError("Groq repeatedly rejected its strict JSON output") from error
                 continue
             raw = response["raw"]
             usage = raw.usage_metadata or {}
@@ -194,7 +236,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
                 )
                 tmp.replace(limits_path)
             if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + MAX_OUTPUT:
-                pause(60)
+                pause(60, "provider minute token budget")
             if response["parsing_error"] or response["parsed"] is None:
                 raise ValueError("Invalid strict JSON response") from response["parsing_error"]
             return (
