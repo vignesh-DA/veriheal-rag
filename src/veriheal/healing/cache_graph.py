@@ -90,6 +90,7 @@ async def store(
     expected_version,
     model,
     tau_nli,
+    response_id=None,
 ):
     """Only called after the retrieval gate passes. Recheck evidence before commit."""
     if not question.strip() or not claims or not 0 <= tau_nli <= 1:
@@ -107,7 +108,7 @@ async def store(
         if len(values) != len(pairs) or any(not tau_nli <= x <= 1 for x in values):
             raise ValueError("Unsupported textual claim")
         scores = iter(values)
-    rid = uuid4()
+    rid = response_id or uuid4()
     async with engine.begin() as db:
         version = await fence(db, tenant, expected_version)
         await db.execute(
