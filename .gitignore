@@ -9,5 +9,7 @@ data/questions.jsonl
 data/document_information.jsonl
 data/raw/
 data/processed/
+/veriheal_calibration*.zip
+/veriheal_chunks*.zip
 plan.md
 implementation_prompt.md

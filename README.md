@@ -33,3 +33,9 @@ The corpus manifest fixes the upstream Git revision, SHA-256 for each PDF, and s
 Generation uses the five nearest chunks by cosine distance, subject to the token budget. The timing trace includes query embedding, retrieval and the model request. Quota waits are excluded. The scorer measures citation precision by gold document and page overlap and estimates unsupported claims with HHEM at a fixed 0.5 cutoff on the cited passages. This automated measure depends on the verifier. The public subset supplies answerable questions, so abstention F1 is undefined when there are zero positive cases. The summary also records how often the generator abstained.
 
 Evaluation checkpoints and the budget ledger are under `data/processed/`. Resume with the same code revision, corpus, and model configuration. Checkpoints distinguish each model and each completed query. The final test trace is `data/processed/traces/phase1_naive_test.jsonl`. Keep raw outputs and their metrics together when recording an experiment.
+
+### GPU calibration
+
+After parsing, run `uv run python -m scripts.colab_calibration`. Open the generated `data/processed/phase1_calibration_colab.ipynb` in a Colab GPU session and run all cells. The notebook includes the filing chunks and calibration questions. It needs no Groq credentials. If interrupted, rerun the last cell on the same runtime. Download `/content/veriheal_calibration.zip` into `data/processed/` before disconnecting.
+
+On the same Git revision, run `uv run python -m scripts.colab_calibration --results data/processed/veriheal_calibration.zip` to check the traces and import the winning vectors. Continue from ingestion above. Keep each experiment in a separate checkout to avoid mixing checkpoints.
