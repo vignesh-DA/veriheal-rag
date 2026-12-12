@@ -17,6 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, mapped_column
@@ -56,6 +57,13 @@ class Document(Base):
             ["tenant_id", "supersedes_doc_id"], ["documents.tenant_id", "documents.doc_id"]
         ),
         CheckConstraint("status IN ('STAGING', 'ACTIVE', 'SUPERSEDED')"),
+        Index(
+            "uq_active_document",
+            "tenant_id",
+            "logical_doc_key",
+            unique=True,
+            postgresql_where=text("status='ACTIVE'"),
+        ),
         Index("ix_documents_scope", "tenant_id", "status"),
         UniqueConstraint("tenant_id", "logical_doc_key", "version_num"),
     )
@@ -145,7 +153,7 @@ class Claim(Base):
     calculation_json = mapped_column(JSONB, nullable=True)
     math_verified = mapped_column(Boolean, nullable=True)
     quote_exact_match = mapped_column(Boolean, nullable=False)
-    nli_score = mapped_column(Float, nullable=False)
+    nli_score = mapped_column(Float, nullable=True)
     status = mapped_column(Text, nullable=False)
     repaired_from_claim_id = mapped_column(Uuid, nullable=True)
     created_at = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -167,6 +175,11 @@ class Claim(Base):
         CheckConstraint("status IN ('VALID', 'STALE', 'CONFLICT_FLAGGED', 'RETIRED')"),
         ForeignKeyConstraint(
             ["tenant_id", "repaired_from_claim_id"], ["claims.tenant_id", "claims.claim_id"]
+        ),
+        CheckConstraint(
+            "nli_score IS NOT NULL OR (math_verified IS TRUE AND "
+            "jsonb_typeof(calculation_json) IS NOT DISTINCT FROM 'object')",
+            name="claim_score_or_math",
         ),
         Index("ix_claims_scope", "tenant_id", "status", "invalid_at"),
     )
@@ -231,6 +244,19 @@ class DependencyEdge(Base):
         CheckConstraint("source_type IN ('DOCUMENT', 'CHUNK', 'CLAIM')"),
         CheckConstraint("target_type IN ('DOCUMENT', 'CHUNK', 'CLAIM', 'RESPONSE')"),
         CheckConstraint("edge_type IN ('SUPPORTS', 'SUPERSEDES', 'CONTRADICTS', 'DERIVED_FROM')"),
+        Index(
+            "uq_live_support",
+            "tenant_id",
+            "source_type",
+            "source_id",
+            "target_type",
+            "target_id",
+            "edge_type",
+            unique=True,
+            postgresql_where=text(
+                "invalid_at IS NULL AND edge_type IN ('SUPPORTS','DERIVED_FROM')"
+            ),
+        ),
         Index("ix_dependency_edges_scope", "tenant_id", "invalid_at"),
         Index("ix_edges_source", "tenant_id", "source_type", "source_id"),
         Index("ix_edges_target", "tenant_id", "target_type", "target_id"),

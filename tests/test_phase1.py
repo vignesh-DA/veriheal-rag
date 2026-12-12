@@ -50,7 +50,7 @@ def test_financial_features():
 def test_live_schema():
     engine = create_engine(Settings().database_url)
     with engine.connect() as db:
-        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "001"
+        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "002"
         assert (
             db.scalar(text("SELECT extversion FROM pg_extension WHERE extname='vector'")) == "1.0.0"
         )
