@@ -95,7 +95,7 @@ async def stage(engine, tenant, document, chunks):
     return doc_id
 
 
-async def publish(engine, tenant, doc_id, *, expected_version):
+async def publish(engine, tenant, doc_id, *, expected_version, healing=None):
     """Activate a fully staged document and advance the fence atomically."""
     if expected_version is None:
         raise VersionConflict("Expected version required")
@@ -135,6 +135,8 @@ async def publish(engine, tenant, doc_id, *, expected_version):
             old and doc.version_num <= old.version_num
         ):
             raise VersionConflict("Invalid predecessor or document version")
+        if healing is not None:
+            await healing(db, tenant, doc, old, version)
         if old:
             await db.execute(
                 update(Document)

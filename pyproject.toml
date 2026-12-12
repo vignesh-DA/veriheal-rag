@@ -17,6 +17,7 @@ dependencies = [
   "filelock",
   "langchain-groq>=1.2.1",
   "matplotlib>=3.11.2",
+  "rapidfuzz>=3.14.7",
 ]
 
 [project.optional-dependencies]

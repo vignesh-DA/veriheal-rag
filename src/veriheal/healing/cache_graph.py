@@ -222,13 +222,17 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache):
         children = (
             await db.execute(
                 select(Claim.claim_id, Claim.status, Claim.invalid_at)
-                .where(Claim.tenant_id == tenant, Claim.response_id == row.response_id)
+                .where(
+                    Claim.tenant_id == tenant,
+                    Claim.response_id == row.response_id,
+                    Claim.status != "RETIRED",
+                )
                 .with_for_update(read=True)
             )
         ).all()
         if not children or any(c.status != "VALID" or c.invalid_at for c in children):
             return None
-        paths = await lineage(db, tenant, row.response_id)
+        paths = [p for p in await lineage(db, tenant, row.response_id) if p.live]
         if (
             len(paths) != len(children)
             or {p.claim_id for p in paths} != {c.claim_id for c in children}
