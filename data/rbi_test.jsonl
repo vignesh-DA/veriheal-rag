@@ -1,0 +1,96 @@
+{"query_id":"rbi-02-1","split":"test","question":"What legal form must a platform operator have?","section":"5(1)","v1_page":2,"tag":"STABLE","comparison":"11-13"}
+{"query_id":"rbi-02-2","split":"test","question":"Which certificate must a new platform obtain?","section":"5(1)","v1_page":2,"tag":"STABLE","comparison":"11-13"}
+{"query_id":"rbi-02-3","split":"test","question":"Which authority registers P2P operators?","section":"5(1)","v1_page":2,"tag":"STABLE","comparison":"11-13"}
+{"query_id":"rbi-02-4","split":"test","question":"What is the minimum net owned fund for registration?","section":"5(1)","v1_page":2,"tag":"STABLE","comparison":"11-13"}
+{"query_id":"rbi-05-1","split":"test","question":"Can an NBFC-P2P raise deposits?","section":"6(1)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-05-2","split":"test","question":"May a platform lend its own money?","section":"6(1)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-05-3","split":"test","question":"Can a platform permit secured loans?","section":"6(1)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-05-4","split":"test","question":"May participants transfer funds internationally?","section":"6(1)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-07-1","split":"test","question":"May a platform keep lenders' money on its balance sheet?","section":"6(1)(vi)-(x)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-07-2","split":"test","question":"Can borrower repayments sit on the platform balance sheet?","section":"6(1)(vi)-(x)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-07-3","split":"test","question":"Where must participant data be stored?","section":"6(1)(vi)-(x)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-07-4","split":"test","question":"Where must activity data be processed?","section":"6(1)(vi)-(x)","v1_page":4,"tag":"STABLE","comparison":"22"}
+{"query_id":"rbi-08-1","split":"test","question":"What is the maximum leverage ratio?","section":"7","v1_page":5,"tag":"STABLE","comparison":"25,27-29"}
+{"query_id":"rbi-08-2","split":"test","question":"How much can one borrower owe across platforms?","section":"7","v1_page":5,"tag":"STABLE","comparison":"25,27-29"}
+{"query_id":"rbi-08-3","split":"test","question":"What is the cap for one lender lending to one borrower?","section":"7","v1_page":5,"tag":"STABLE","comparison":"25,27-29"}
+{"query_id":"rbi-08-4","split":"test","question":"How long may a loan run?","section":"7","v1_page":5,"tag":"STABLE","comparison":"25,27-29"}
+{"query_id":"rbi-09-1","split":"test","question":"Who operates the escrow accounts?","section":"9","v1_page":5,"tag":"STABLE","comparison":"34-38"}
+{"query_id":"rbi-09-2","split":"test","question":"How many escrow accounts are required at minimum?","section":"9","v1_page":5,"tag":"STABLE","comparison":"34-38"}
+{"query_id":"rbi-09-3","split":"test","question":"Who must promote the trustee?","section":"9","v1_page":5,"tag":"STABLE","comparison":"34-38"}
+{"query_id":"rbi-09-4","split":"test","question":"Are cash transfers allowed?","section":"9","v1_page":5,"tag":"STABLE","comparison":"34-38"}
+{"query_id":"rbi-10-1","split":"test","question":"Which lender details must borrowers not receive?","section":"11(1)-(3)","v1_page":6,"tag":"STABLE","comparison":"40-43"}
+{"query_id":"rbi-10-2","split":"test","question":"Must the borrower see the proposed lending amount?","section":"11(1)-(3)","v1_page":6,"tag":"STABLE","comparison":"40-43"}
+{"query_id":"rbi-10-3","split":"test","question":"How must the platform display interest rates?","section":"11(1)-(3)","v1_page":6,"tag":"STABLE","comparison":"40-43"}
+{"query_id":"rbi-10-4","split":"test","question":"Who must agree on loan service terms?","section":"11(1)-(3)","v1_page":6,"tag":"STABLE","comparison":"40-43"}
+{"query_id":"rbi-15-1","split":"test","question":"What shareholding threshold triggers permission for new allotments?","section":"16(1)","v1_page":9,"tag":"STABLE","comparison":"67"}
+{"query_id":"rbi-15-2","split":"test","question":"Does the allotment threshold cover indirect holdings?","section":"16(1)","v1_page":9,"tag":"STABLE","comparison":"67"}
+{"query_id":"rbi-15-3","split":"test","question":"Does the threshold apply to groups of investors?","section":"16(1)","v1_page":9,"tag":"STABLE","comparison":"67"}
+{"query_id":"rbi-15-4","split":"test","question":"What form must permission take for an allotment crossing the threshold?","section":"16(1)","v1_page":9,"tag":"STABLE","comparison":"67"}
+{"query_id":"rbi-16-1","split":"test","question":"Which exceptions to the cross-selling ban apply?","section":"6(1)(iv),(vii)","v1_page":4,"tag":"EVOLVED","comparison":"2024 I(a-b)"}
+{"query_id":"rbi-16-2","split":"test","question":"What restrictions apply to cross-selling loan insurance?","section":"6(1)(iv),(vii)","v1_page":4,"tag":"EVOLVED","comparison":"2024 I(a-b)"}
+{"query_id":"rbi-16-3","split":"test","question":"What does the credit guarantee prohibition cover?","section":"6(1)(iv),(vii)","v1_page":4,"tag":"EVOLVED","comparison":"2024 I(a-b)"}
+{"query_id":"rbi-16-4","split":"test","question":"What limits apply when arranging credit enhancements?","section":"6(1)(iv),(vii)","v1_page":4,"tag":"EVOLVED","comparison":"2024 I(a-b)"}
+{"query_id":"rbi-17-1","split":"test","question":"What cap applies to a lender's aggregate exposure?","section":"7(2)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(c)"}
+{"query_id":"rbi-17-2","split":"test","question":"What restriction applies when a lender spreads money across different platforms?","section":"7(2)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(c)"}
+{"query_id":"rbi-17-3","split":"test","question":"Which conditions govern a lender lending across multiple platforms?","section":"7(2)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(c)"}
+{"query_id":"rbi-17-4","split":"test","question":"What lending limit applies regardless of how many borrowers a lender funds?","section":"7(2)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(c)"}
+{"query_id":"rbi-18-1","split":"test","question":"What must happen before a loan is released?","section":"8(1),(3)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(d-e)"}
+{"query_id":"rbi-18-2","split":"test","question":"Are borrower approval and signatures enough to disburse a loan?","section":"8(1),(3)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(d-e)"}
+{"query_id":"rbi-18-3","split":"test","question":"What rules must the matching policy establish?","section":"8(1),(3)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(d-e)"}
+{"query_id":"rbi-18-4","split":"test","question":"How must a platform select borrowers for a lender before disbursing funds?","section":"8(1),(3)","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(d-e)"}
+{"query_id":"rbi-19-1","split":"test","question":"How must funds move between lender and borrower accounts?","section":"9","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(f)"}
+{"query_id":"rbi-19-2","split":"test","question":"What restrictions govern the use of lender escrow funds?","section":"9","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(f)"}
+{"query_id":"rbi-19-3","split":"test","question":"How must the platform handle collections from borrowers?","section":"9","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(f)"}
+{"query_id":"rbi-19-4","split":"test","question":"What bank account controls govern loan disbursement?","section":"9","v1_page":5,"tag":"EVOLVED","comparison":"2024 I(f)"}
+{"query_id":"rbi-20-1","split":"test","question":"What borrower information must a lender receive?","section":"11(1)","v1_page":6,"tag":"EVOLVED","comparison":"2024 I(g-h)"}
+{"query_id":"rbi-20-2","split":"test","question":"What rules govern revealing borrower identity to lenders?","section":"11(1)","v1_page":6,"tag":"EVOLVED","comparison":"2024 I(g-h)"}
+{"query_id":"rbi-20-3","split":"test","question":"What must monthly portfolio disclosures cover?","section":"11(1)","v1_page":6,"tag":"EVOLVED","comparison":"2024 I(g-h)"}
+{"query_id":"rbi-20-4","split":"test","question":"What information about non-performing loans must appear online?","section":"11(1)","v1_page":6,"tag":"EVOLVED","comparison":"2024 I(g-h)"}
+{"query_id":"rbi-21-1","split":"test","question":"What risk acknowledgement must a lender provide?","section":"12(2)","v1_page":7,"tag":"EVOLVED","comparison":"2024 I(i)"}
+{"query_id":"rbi-21-2","split":"test","question":"What must a lender be told about capital loss?","section":"12(2)","v1_page":7,"tag":"EVOLVED","comparison":"2024 I(i)"}
+{"query_id":"rbi-21-3","split":"test","question":"Which promises about recovery are forbidden?","section":"12(2)","v1_page":7,"tag":"EVOLVED","comparison":"2024 I(i)"}
+{"query_id":"rbi-21-4","split":"test","question":"What disclaimer must the platform display about RBI responsibility?","section":"12(2)","v1_page":7,"tag":"EVOLVED","comparison":"2024 I(i)"}
+{"query_id":"rbi-22-1","split":"test","question":"How long did an operator already in business have to seek registration?","section":"5(2)(i)","v1_page":2,"tag":"REMOVED","comparison":"14-19"}
+{"query_id":"rbi-22-2","split":"test","question":"Which department received applications from existing operators under the transition rule?","section":"5(2)(i)","v1_page":2,"tag":"REMOVED","comparison":"14-19"}
+{"query_id":"rbi-22-3","split":"test","question":"What event started the application window for grandfathered platforms?","section":"5(2)(i)","v1_page":2,"tag":"REMOVED","comparison":"14-19"}
+{"query_id":"rbi-22-4","split":"test","question":"Which existing operators qualified for the transitional application period?","section":"5(2)(i)","v1_page":2,"tag":"REMOVED","comparison":"14-19"}
+{"query_id":"rbi-23-1","split":"test","question":"What minimum public notice period is stated directly for a transfer of control?","section":"16(4)-(5)","v1_page":10,"tag":"REMOVED","comparison":"69"}
+{"query_id":"rbi-23-2","split":"test","question":"Which parties does the P2P direction itself name as issuers of the sale notice?","section":"16(4)-(5)","v1_page":10,"tag":"REMOVED","comparison":"69"}
+{"query_id":"rbi-23-3","split":"test","question":"Which newspaper categories does the P2P text itself list for ownership transfer notices?","section":"16(4)-(5)","v1_page":10,"tag":"REMOVED","comparison":"69"}
+{"query_id":"rbi-23-4","split":"test","question":"What transferee information does the P2P text itself require in the public notice?","section":"16(4)-(5)","v1_page":10,"tag":"REMOVED","comparison":"69"}
+{"query_id":"rbi-24-1","split":"test","question":"What criminal declaration does the P2P text itself require from incoming directors?","section":"16(2)-(3)","v1_page":10,"tag":"REMOVED","comparison":"68"}
+{"query_id":"rbi-24-2","split":"test","question":"What banker documentation does the P2P direction itself list for proposed shareholders?","section":"16(2)-(3)","v1_page":10,"tag":"REMOVED","comparison":"68"}
+{"query_id":"rbi-24-3","split":"test","question":"What must a proposed director declare directly about companies denied registration?","section":"16(2)-(3)","v1_page":10,"tag":"REMOVED","comparison":"68"}
+{"query_id":"rbi-24-4","split":"test","question":"Where does the P2P text itself instruct the applicant to submit the prior permission request?","section":"16(2)-(3)","v1_page":10,"tag":"REMOVED","comparison":"68"}
+{"query_id":"rbi-25-1","split":"test","question":"What reporting deadline does the P2P text itself give for changes of office address?","section":"16(6)","v1_page":10,"tag":"REMOVED","comparison":"70"}
+{"query_id":"rbi-25-2","split":"test","question":"Which director address changes does the P2P direction itself list for notification?","section":"16(6)","v1_page":10,"tag":"REMOVED","comparison":"70"}
+{"query_id":"rbi-25-3","split":"test","question":"What auditor details does the P2P text itself require after a change?","section":"16(6)","v1_page":10,"tag":"REMOVED","comparison":"70"}
+{"query_id":"rbi-25-4","split":"test","question":"Whose specimen signatures are specifically listed for change reporting in the P2P text?","section":"16(6)","v1_page":10,"tag":"REMOVED","comparison":"70"}
+{"query_id":"rbi-26-1","split":"test","question":"What submission deadline does the P2P text itself set for quarterly returns?","section":"17","v1_page":10,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-26-2","split":"test","question":"Which loan disbursement figures are explicitly listed in the quarterly statement section?","section":"17","v1_page":10,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-26-3","split":"test","question":"What figures for loans closed are listed directly for quarterly reports?","section":"17","v1_page":10,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-26-4","split":"test","question":"Which regional office does the quarterly reporting clause itself identify?","section":"17","v1_page":10,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-27-1","split":"test","question":"Which outstanding participant counts does the quarterly statement itself list?","section":"17","v1_page":11,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-27-2","split":"test","question":"What escrow breakdown is expressly listed for quarterly statements?","section":"17","v1_page":11,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-27-3","split":"test","question":"Which complaint categories are explicitly listed in the quarterly statement provision?","section":"17","v1_page":11,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-27-4","split":"test","question":"What leverage details are specified directly in the quarterly statement clause?","section":"17","v1_page":11,"tag":"STABLE","comparison":"75"}
+{"query_id":"rbi-28-1","split":"test","question":"What default credit update interval is prescribed directly in the P2P text?","section":"10","v1_page":6,"tag":"REMOVED","comparison":"39"}
+{"query_id":"rbi-28-2","split":"test","question":"Which parties may agree on shorter reporting intervals under the explicit CIC clause?","section":"10","v1_page":6,"tag":"REMOVED","comparison":"39"}
+{"query_id":"rbi-28-3","split":"test","question":"What explicit historical data requirement does the P2P text contain?","section":"10","v1_page":6,"tag":"REMOVED","comparison":"39"}
+{"query_id":"rbi-28-4","split":"test","question":"Which CIC membership requirement does the P2P text spell out?","section":"10","v1_page":6,"tag":"REMOVED","comparison":"39"}
+{"query_id":"rbi-29-1","split":"test","question":"What maximum holding period applies to lender escrow balances?","section":"9","v1_page":null,"tag":"ADDED","comparison":"2024 I(f)"}
+{"query_id":"rbi-29-2","split":"test","question":"What is the deadline for releasing borrower escrow balances?","section":"9","v1_page":null,"tag":"ADDED","comparison":"2024 I(f)"}
+{"query_id":"rbi-29-3","split":"test","question":"What does T represent in the escrow holding rule?","section":"9","v1_page":null,"tag":"ADDED","comparison":"2024 I(f)"}
+{"query_id":"rbi-29-4","split":"test","question":"May funds remain in escrow beyond T plus one day?","section":"9","v1_page":null,"tag":"ADDED","comparison":"2024 I(f)"}
+{"query_id":"rbi-30-1","split":"test","question":"When must lending fees first be disclosed?","section":"8(4)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iii)"}
+{"query_id":"rbi-30-2","split":"test","question":"What fixed fee structures are allowed?","section":"8(4)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iii)"}
+{"query_id":"rbi-30-3","split":"test","question":"Can a fee depend on successful repayment?","section":"8(4)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iii)"}
+{"query_id":"rbi-30-4","split":"test","question":"Which amount may serve as the base for percentage fees?","section":"8(4)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iii)"}
+{"query_id":"rbi-31-1","split":"test","question":"Can a platform match borrowers within a closed user group?","section":"8(5)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iv)"}
+{"query_id":"rbi-31-2","split":"test","question":"Does outsourced sourcing exempt closed groups from the matching ban?","section":"8(5)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iv)"}
+{"query_id":"rbi-31-3","split":"test","question":"Are groups sourced by an affiliate examples of closed user groups?","section":"8(5)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iv)"}
+{"query_id":"rbi-31-4","split":"test","question":"How does the closed group rule apply to service provider referrals?","section":"8(5)","v1_page":null,"tag":"ADDED","comparison":"2024 II(iv)"}
+{"query_id":"rbi-32-1","split":"test","question":"May one lender's funds replace another lender's position?","section":"6(1),11,12","v1_page":null,"tag":"ADDED","comparison":"2024 II and I(i)"}
+{"query_id":"rbi-32-2","split":"test","question":"What name must appear prominently at customer touchpoints?","section":"6(1),11,12","v1_page":null,"tag":"ADDED","comparison":"2024 II and I(i)"}
+{"query_id":"rbi-32-3","split":"test","question":"Can P2P lending be promoted as an investment with guaranteed minimum returns?","section":"6(1),11,12","v1_page":null,"tag":"ADDED","comparison":"2024 II and I(i)"}
+{"query_id":"rbi-32-4","split":"test","question":"What rule specifically forbids offering a liquidity option as an investment feature?","section":"6(1),11,12","v1_page":null,"tag":"ADDED","comparison":"2024 II and I(i)"}
