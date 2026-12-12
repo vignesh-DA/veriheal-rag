@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib
 import numpy as np
@@ -17,7 +19,7 @@ from veriheal.config import Settings
 from veriheal.db.models import Chunk, Document
 from veriheal.experiments import Checkpoint, fingerprint
 from veriheal.generation import generate, messages
-from veriheal.verification import AtomicClaim, math_matches, verify
+from veriheal.verification import AtomicClaim, math_matches, quote_matches, verify
 
 STAGES = ("naive", "hybrid", "gate", "verified")
 
@@ -90,28 +92,56 @@ def run():
         evaluate()
 
 
+def prediction(q, evidence, cache):
+    k = q["query_id"]
+    if k not in cache.done:
+        prompt, selected, estimated = messages(q["question"], evidence["docs"], atomic=True)
+        answer, usage, seconds, _ = generate(prompt, estimated, DATA, atomic=True)
+        cache.save(
+            {
+                "query_id": k,
+                "claims": answer.model_dump()["claims"],
+                "usage": usage,
+                "selected": [d["id"] for d in selected],
+                "inference_latency_ms": 1000 * seconds,
+            }
+        )
+    return cache.done[k]
+
+
 def evaluate():
     thresholds = json.loads((OUT / "thresholds.json").read_text())
     qs = questions("test")
     winner = json.loads((DATA / "embedding.json").read_text())["winner"]
     dense = dense_results(qs, winner)
-    ranked = {r["query_id"]: r for r in retrieve("test")}
     cfg = {
         "questions": fingerprint(qs),
         "dense": fingerprint(dense),
-        "ranked": fingerprint(ranked),
         "thresholds": thresholds,
         "generator": "openai/gpt-oss-120b",
-        "schema": "atomic-v1",
+        "schema": "atomic-v2",
+        "query_prompt": "query",
     }
+    naive = Checkpoint(OUT / "predictions_naive.jsonl", dict(**cfg, stage="naive"))
+
+    def prefetch_naive():
+        for q in qs:
+            prediction(q, dense[q["query_id"]], naive)
+
+    # Use the daily request window while the local CPU ranks the same locked questions.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(prefetch_naive)
+        ranked = {r["query_id"]: r for r in retrieve("test")}
+        pending.result()
+    cfg["ranked"] = fingerprint(ranked)
     model = nli_model()
     engine = create_engine(Settings().database_url)
     stages = {
         stage: Checkpoint(OUT / f"test_{stage}.jsonl", dict(**cfg, stage=stage)) for stage in STAGES
     }
     generations = {
-        stage: Checkpoint(OUT / f"predictions_{stage}.jsonl", dict(**cfg, stage=stage))
-        for stage in ("naive", "hybrid")
+        "naive": naive,
+        "hybrid": Checkpoint(OUT / "predictions_hybrid.jsonl", dict(**cfg, stage="hybrid")),
     }
     for q in qs:
         k = q["query_id"]
@@ -141,21 +171,7 @@ def evaluate():
                 backoff = previous["rate_limit_backoff_ms"]
             else:
                 cache = generations[stage]
-                if k not in cache.done:
-                    prompt, selected, estimated = messages(
-                        q["question"], evidence["docs"], atomic=True
-                    )
-                    answer, usage, seconds, _ = generate(prompt, estimated, DATA, atomic=True)
-                    cache.save(
-                        {
-                            "query_id": k,
-                            "claims": answer.model_dump()["claims"],
-                            "usage": usage,
-                            "selected": [d["id"] for d in selected],
-                            "inference_latency_ms": 1000 * seconds,
-                        }
-                    )
-                response = cache.done[k]
+                response = prediction(q, evidence, cache)
                 claims = [AtomicClaim(**c) for c in response["claims"]]
                 inference = response["inference_latency_ms"]
                 backoff = response["usage"]["rate_limit_backoff_ms"]
@@ -177,9 +193,30 @@ def evaluate():
                 latency += (time.perf_counter() - start) * 1000
             # Score independently against full cited evidence for comparability across stages.
             unsupported = correct = math_pass = calcs = 0
+            numeric_disagreements = []
+            table_candidates = []
             for c in claims:
                 src = sources.get(c.source_id)
-                supported = bool(src and model.predict([(src["text"], c.text)]).item() >= 0.5)
+                hhem_supported = bool(src and model.predict([(src["text"], c.text)]).item() >= 0.5)
+                if c.calculation is not None:
+                    supported = bool(
+                        src
+                        and quote_matches(c.verbatim_quote, src["text"])
+                        and math_matches(c.calculation, c.verbatim_quote, c.text)
+                    )
+                    if supported and not hhem_supported:
+                        numeric_disagreements.append(c.model_dump())
+                else:
+                    supported = hhem_supported
+                if (
+                    not hhem_supported
+                    and c.calculation is None
+                    and src
+                    and "|" in src["text"]
+                    and re.search(r"\d", c.text)
+                    and quote_matches(c.verbatim_quote, src["text"])
+                ):
+                    table_candidates.append(c.model_dump())
                 unsupported += int(not supported)
                 correct += int(bool(src and correct_citation(q, src)))
                 if c.calculation:
@@ -194,6 +231,9 @@ def evaluate():
                     "status": "answered" if claims else "abstained",
                     "claims": [c.model_dump() for c in claims],
                     "unsupported": unsupported,
+                    "arithmetic_hhem_disagreements": numeric_disagreements,
+                    "table_reading_review": table_candidates,
+                    "query_prompt": "query",
                     "correct_citations": correct,
                     "calcs": calcs,
                     "math_pass": math_pass,

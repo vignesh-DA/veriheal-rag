@@ -45,7 +45,12 @@ def test_groq_strict_response(monkeypatch, tmp_path):
                         "message": {"role": "assistant", "content": '{"claims":[]}'},
                     }
                 ],
-                "usage": {"prompt_tokens": 50, "completion_tokens": 4, "total_tokens": 54},
+                "usage": {
+                    "prompt_tokens": 50,
+                    "completion_tokens": 4,
+                    "total_tokens": 54,
+                    "prompt_tokens_details": {"cached_tokens": 20},
+                },
             },
         )
 
@@ -54,6 +59,7 @@ def test_groq_strict_response(monkeypatch, tmp_path):
         prompt, estimated, tmp_path, atomic=True, transport=httpx.MockTransport(respond)
     )
     assert not answer.claims and seconds >= 0 and usage["rate_limit_backoff_ms"] == 0
+    assert json.loads((tmp_path / "groq_budget.json").read_text())[0][1] == 34
 
 
 def test_paired_ablation_resume(monkeypatch, tmp_path):
@@ -110,3 +116,44 @@ def test_paired_ablation_resume(monkeypatch, tmp_path):
     assert [r["status"] for r in rows] == ["answered", "abstained"]
     assert rows[0]["system_ms"] < 90000 and rows[1]["inference_latency_ms"] == 0
     assert (root / "risk_coverage.png").is_file()
+
+
+async def test_arithmetic_route_and_mixed_batch():
+    import numpy as np
+
+    from veriheal.verification import AtomicClaim, verify
+
+    quote = "Sales were 9 and costs were 3."
+
+    def claim(text, calc=None, source="s"):
+        return AtomicClaim(text=text, source_id=source, verbatim_quote=quote, calculation=calc)
+
+    good = claim("The difference was 6.", Calculation(expression="9-3", result="6"))
+    bad = claim("The difference was 7.", Calculation(expression="9-3", result="7"))
+    ungrounded = good.model_copy(update={"source_id": "missing"})
+    plain = claim("Sales were 9.")
+
+    class RejectingNLI:
+        def predict(self, pairs):
+            assert pairs == [(quote, plain.text)]
+            return np.array([0.0])
+
+    assert await verify([good, bad, ungrounded, plain], {"s": quote}, RejectingNLI(), 0.5) == [
+        True,
+        False,
+        False,
+        False,
+    ]
+    assert await verify([good], {"s": quote}, None, 0.5) == [True]
+
+
+def test_december_budget_cutover():
+    from datetime import datetime
+
+    from veriheal.generation import daily_request_cap
+
+    before = datetime.fromisoformat("2026-12-13T23:59:59+05:30")
+    cutoff = datetime.fromisoformat("2026-12-14T00:00:00+05:30")
+    assert daily_request_cap(None, before) == 1000
+    assert daily_request_cap(400, before) == 400
+    assert daily_request_cap(1000, cutoff) == 100

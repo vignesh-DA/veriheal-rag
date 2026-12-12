@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from filelock import FileLock
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 
 from scripts.ingest_corpus import ROOT as DATA
 from scripts.ingest_corpus import TENANT
@@ -20,6 +20,15 @@ from veriheal.hybrid import HybridRetriever
 OUT = Path("data/processed/phase2")
 RERANK = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
 HHEM = "de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8"
+
+
+def milestone(line):
+    brain = Path("brain.md")
+    content = brain.read_text(encoding="utf8")
+    if line not in content.splitlines():
+        tmp = brain.with_suffix(".md.tmp")
+        tmp.write_text(content.rstrip() + "\n\n" + line + "\n", encoding="utf8")
+        tmp.replace(brain)
 
 
 def questions(split):
@@ -137,10 +146,8 @@ def nli_model():
     ).eval()
 
 
-def calibrate():
-    with FileLock(str(OUT / "sweep.lock"), timeout=0):
-        results = retrieve("calibration")
-        tau = operating_point(results, "score")
+def calibrate_nli():
+    with FileLock(str(OUT / "nli.lock")):
         labels = json.loads(Path("eval/nli_calibration_pairs.json").read_text(encoding="utf8"))
         questions_by_id = {q["query_id"]: q for q in questions("calibration")}
         pairs = []
@@ -163,12 +170,39 @@ def calibrate():
         scores = Checkpoint(
             OUT / "calibration_nli.jsonl", {"pairs": fingerprint(pairs), "revision": HHEM}
         )
-        model = nli_model()
+        model = nli_model() if any(p["query_id"] not in scores.done for p in pairs) else None
         for p in pairs:
             if p["query_id"] not in scores.done:
                 scores.save(
                     dict(**p, score=float(model.predict([(p["quote"], p["claim"])]).item()))
                 )
+        tau = operating_point(list(scores.done.values()), "score")
+        milestone(
+            f"- NLI calibration completed on {len(scores.done)} calibration pairs. Locked tau_nli={tau!r}. Scores in data/processed/phase2/calibration_nli.jsonl."
+        )
+        return scores
+
+
+def calibrate():
+    with FileLock(str(OUT / "sweep.lock"), timeout=0):
+        with create_engine(Settings().database_url).connect() as db:
+            counts = db.execute(
+                text(
+                    "SELECT d.logical_doc_key,count(c.chunk_id) FROM documents d "
+                    "LEFT JOIN chunks c ON c.doc_id=d.doc_id AND c.tenant_id=d.tenant_id "
+                    "WHERE d.tenant_id=:tenant AND d.status='ACTIVE' GROUP BY d.logical_doc_key"
+                ),
+                {"tenant": CUAD},
+            ).all()
+        docs = {p.stem for p in (ROOT / "documents").glob("*.txt")}
+        if {k for k, n in counts if n > 0} != docs or len(docs) != 32:
+            raise RuntimeError("Incomplete CUAD index")
+        milestone(
+            f"- CUAD ingestion verified in PostgreSQL. {len(counts)} active contracts, {sum(n for _, n in counts)} chunks, 75 calibration and 225 test questions."
+        )
+        results = retrieve("calibration")
+        tau = operating_point(results, "score")
+        scores = calibrate_nli()
         lock = {
             "tau_rerank": tau,
             "tau_nli": operating_point(list(scores.done.values()), "score"),
@@ -183,4 +217,7 @@ def calibrate():
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(lock, indent=2))
         tmp.replace(path)
+        milestone(
+            f"- Calibration locked tau_rerank={tau:.9g} from {len(results)} questions and tau_nli={lock['tau_nli']:.9g} from {len(scores.done)} labeled pairs. Full precision in data/processed/phase2/thresholds.json."
+        )
         print(lock, flush=True)

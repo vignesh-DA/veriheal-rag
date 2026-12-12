@@ -170,6 +170,18 @@ if __name__ == "__main__":
         from eval.phase2_ablation import run as ablation
 
         ablation()
+        from eval.phase2_calibration import OUT, milestone
+
+        for stage in ("naive", "hybrid", "gate", "verified"):
+            rows = list(read_rows(OUT / f"test_{stage}.jsonl"))
+            candidates = [r["query_id"] for r in rows if r["table_reading_review"]]
+            arithmetic = sum(len(r["arithmetic_hhem_disagreements"]) for r in rows)
+            milestone(
+                f"- {stage} scored {len(rows)} locked test queries. Deterministic arithmetic accepted {arithmetic} claims flagged by the independent HHEM audit. Table-reading cases for manual review ({len(candidates)}): {', '.join(candidates) or 'none'}."
+            )
+        milestone(
+            "- Four-stage risk–coverage plot generated from the locked test traces at data/processed/phase2/risk_coverage.png."
+        )
         raise SystemExit(0)
     try:
         with FileLock(str(ROOT / "baseline.lock"), timeout=0):

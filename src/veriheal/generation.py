@@ -3,6 +3,7 @@
 import json
 import os
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import groq
@@ -74,12 +75,19 @@ def messages(question, evidence, *, atomic=False):
     return [("system", system), ("human", payload)], selected, count
 
 
-def reserve(path, tokens):
+def daily_request_cap(provider_limit=None, now=None):
+    india = timezone(timedelta(hours=5, minutes=30))
+    today = (now or datetime.now(india)).astimezone(india).date().isoformat()
+    planned = 1000 if "2026-12-12" <= today < "2026-12-14" else 100
+    return min(planned, provider_limit) if provider_limit is not None else planned
+
+
+def reserve(path, tokens, request_cap=100):
     now = time.time()
     previous = json.loads(path.read_text()) if path.exists() else []
     day = [r for r in previous if now - r[0] < 86400]
     minute = [r for r in day if now - r[0] < 60]
-    if len(day) >= 100 or sum(r[1] for r in day) + tokens > 200000:
+    if len(day) >= request_cap or sum(r[1] for r in day) + tokens > 200000:
         raise DailyLimit("Daily quota reserved; resume from the saved trace.")
     if len(minute) >= 10 or sum(r[1] for r in minute) + tokens > 8000:
         return max(0.1, 60 - (now - minute[0][0]))
@@ -141,8 +149,11 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
         backoff_ms += (time.perf_counter() - start) * 1000
 
     with FileLock(str(path) + ".lock"):
+        limits_path = Path(state_dir) / "groq_limits.json"
+        prior = json.loads(limits_path.read_text()) if limits_path.exists() else {}
+        provider_limit = prior.get("requests_per_day")
         for attempt in range(7):
-            while wait := reserve(path, estimated + MAX_OUTPUT):
+            while wait := reserve(path, estimated + MAX_OUTPUT, daily_request_cap(provider_limit)):
                 pause(wait)
             try:
                 started = time.perf_counter()
@@ -157,6 +168,31 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
                 pause(max(float(headers.get("retry-after", 0)), 2**attempt))
                 continue
             raw = response["raw"]
+            usage = raw.usage_metadata or {}
+            if "input_tokens" in usage and "output_tokens" in usage:
+                cached = min(
+                    usage["input_tokens"],
+                    max(0, (usage.get("input_token_details") or {}).get("cache_read", 0)),
+                )
+                charged = usage["input_tokens"] + usage["output_tokens"] - cached
+                ledger = json.loads(path.read_text())
+                ledger[-1][1] = charged
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(ledger))
+                tmp.replace(path)
+            if headers.get("x-ratelimit-limit-requests", "").isdigit():
+                provider_limit = int(headers["x-ratelimit-limit-requests"])
+                tmp = limits_path.with_suffix(".tmp")
+                tmp.write_text(
+                    json.dumps(
+                        {
+                            "requests_per_day": provider_limit,
+                            "remaining": headers.get("x-ratelimit-remaining-requests"),
+                            "observed": time.time(),
+                        }
+                    )
+                )
+                tmp.replace(limits_path)
             if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + MAX_OUTPUT:
                 pause(60)
             if response["parsing_error"] or response["parsed"] is None:

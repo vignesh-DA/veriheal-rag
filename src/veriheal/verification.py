@@ -87,18 +87,18 @@ async def verify(claims, sources, model, threshold):
     if not claims:
         return []
 
-    async def deterministic(c):
-        return quote_matches(c.verbatim_quote, sources.get(c.source_id, "")) and (
-            c.calculation is None or math_matches(c.calculation, c.verbatim_quote, c.text)
-        )
-
-    async def nli():
-        scores = await asyncio.to_thread(
-            model.predict, [(c.verbatim_quote, c.text) for c in claims]
-        )
-        return scores.reshape(-1).tolist()
-
-    scores, checks = await asyncio.gather(
-        nli(), asyncio.gather(*(deterministic(c) for c in claims))
-    )
-    return [ok and score >= threshold for ok, score in zip(checks, scores, strict=True)]
+    verdicts = [False] * len(claims)
+    textual = []
+    for index, claim in enumerate(claims):
+        if not quote_matches(claim.verbatim_quote, sources.get(claim.source_id, "")):
+            continue
+        if claim.calculation is not None:
+            verdicts[index] = math_matches(claim.calculation, claim.verbatim_quote, claim.text)
+        else:
+            textual.append(index)
+    if textual:
+        pairs = [(claims[i].verbatim_quote, claims[i].text) for i in textual]
+        scores = await asyncio.to_thread(model.predict, pairs)
+        for i, score in zip(textual, scores.reshape(-1).tolist(), strict=True):
+            verdicts[i] = score >= threshold
+    return verdicts
