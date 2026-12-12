@@ -6,13 +6,14 @@
 ---
 
 ## 1. Current Status
+- **Commit style:** Keep messages short and natural. Use plain language to say what changed.
 - **Active Phase:** Phase 1 — Scaffold, Schema, Docling Ingestion & Naive Baseline
-- **Overall Progress:** Phase 1 in progress. Database and API verified. Corpus parsing and empirical runs pending.
+- **Overall Progress:** Phase 1 verified. Awaiting owner review.
 - **Last Updated:** 2026-12-12
 - **Starting Git Commit:** `39e71a3b8445db509ac55db04519ffdcabd2c446`
 
 ### Phase Checklist
-- [ ] **Phase 1:** `uv` scaffold, Docker Compose (`pgvector 1.0`), Alembic `001` (7 tables + HNSW/GIN), Docling parser (`bboxes` + `structured_features`), embedding check (`BGE-M3` vs `Qwen3-Embedding-0.6B`), FinanceBench Naive RAG baseline
+- [x] **Phase 1:** `uv` scaffold, Docker Compose (`pgvector 1.0`), Alembic `001` (7 tables + HNSW/GIN), Docling parser (`bboxes` + `structured_features`), embedding check (`BGE-M3` vs `Qwen3-Embedding-0.6B`), FinanceBench Naive RAG baseline
 - [ ] **Phase 2:** Hybrid retrieval (RRF), `BGE-Reranker-v2-m3`, CUAD ingestion, calibrated abstention gate (`knowledge_gaps`), atomic claim JSON + AST/`Decimal` math + HHEM-2.1-Open, Static Ablation Table #1
 - [ ] **Phase 3:** Transactional version fencing (`active_corpus_version`), semantic answer cache (<100 ms), provenance DAG persistence, RBI $v_1$ ingestion & `VeriHealBench` seeding
 - [ ] **Phase 4:** Section diff engine ($C_{\text{explicit}}$), mandatory 3-collection hybrid reverse retrieval ($C_{\text{implicit}}$) + 3-class DeBERTa NLI contradiction triage, soft-invalidation + Eager/Lazy/Hybrid surgical repair, RBI $v_2$ & $v_3$ ingestion
@@ -25,7 +26,7 @@
 | Parameter | Value | Calibration Source (`calibration` split only) | Status |
 | :--- | :--- | :--- | :--- |
 | **Generator LLM** | Groq Free Tier, `openai/gpt-oss-120b`, temperature 0, 131K context | User decision for Phases 1–5 | Locked |
-| **Embedding Model & Dim** | `BAAI/bge-m3` (1024) vs `Qwen3-Embedding-0.6B` | `eval/calibration.py --task embedding_check` | Pending Phase 1 |
+| **Embedding Model & Dim** | `Qwen/Qwen3-Embedding-0.6B` (1024) | E1–E2 | Locked |
 | **Reranker Model** | `BAAI/bge-reranker-v2-m3` | — | Locked |
 | **Query Faithfulness Model** | `vectara/hallucination_evaluation_model` (HHEM-2.1-Open) | Benchmarked vs LettuceDetect | Locked |
 | **3-Class Contradiction NLI** | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` | Lazy-loaded during invalidation | Locked |
@@ -46,20 +47,30 @@
 | `Dockerfile`, `docker-compose.yml`, `src/veriheal/api.py` | 1 | Database and API | Compose build passed and live /health returned 001 |
 | `alembic.ini`, `migrations/`, `src/veriheal/db/`, `src/veriheal/config.py` | 1 | Initial schema and database connectivity | Live migration passed, four HNSW and six GIN indexes tested |
 | `scripts/download_datasets.py`, `data/corpus_manifest.json` | 1 | Pinned corpus and grouped split | 28 PDFs, 11 calibration and 33 test questions |
-| `scripts/parse_corpus.py`, `src/veriheal/ingestion/` | 1 | Docling chunking with page coordinates and financial features | Full corpus verification pending |
-| `eval/calibration.py`, `scripts/ingest_corpus.py` | 1 | Embedding comparison and selected-vector ingestion | Awaiting parsed corpus |
-| `src/veriheal/experiments.py`, `src/veriheal/generation.py`, `eval/run_static_ablation.py` | 1 | JSONL checkpoints, Groq budget, naive baseline and offline scoring | Checkpoint and budget tests passed, live evaluation pending |
+| `scripts/parse_corpus.py`, `src/veriheal/ingestion/` | 1 | Docling chunking with page coordinates and financial features | Verified against the manifest and indexed chunks |
+| `eval/calibration.py`, `scripts/ingest_corpus.py` | 1 | Embedding comparison and selected-vector ingestion | Verified against E1–E3 |
+| `src/veriheal/experiments.py`, `src/veriheal/generation.py`, `eval/run_static_ablation.py` | 1 | JSONL checkpoints, Groq budget, naive baseline and offline scoring | Checkpoint and budget tests passed, E3 verified |
 | `tests/test_phase1.py` | 1 | Split, features, budget, checkpoint, strict JSON transport and live database checks | 6 passed in 46.79 s, Ruff passed |
 | `brain.md` | Setup | Persistent project state & metrics ledger | Ready |
+| `notebooks/colab_gpu_test.ipynb` | 1 | Check remote GPU and matrix multiplication | User confirmed Tesla T4 with PyTorch 2.11.0+cu130 and CUDA 13.0 |
+| `notebooks/phase1_colab.ipynb`, `scripts/import_colab.py` | 1 | Reverse-order GPU processing and validated import | All 20 T4 exports validated, 16 imported |
 
 ---
 
 ## 4. Empirical Results Ledger (Real Runs Only)
 
+### Phase 1 verified runs
+
+Recorded 2026-12-12T13:01:38+05:30. FinanceBench revision `cc39aeb4afdf33909ee1412188bf89035950c2eb`, seed 42. Verified 28 documents and 24973 database chunks.
+
+- E1 used BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181 on calibration (n=11), code `b18099ba4b29d4eed4a80531e9c36bcc6924724d`, metrics `{"recall5": 0.18181818181818182, "recall20": 0.45454545454545453, "ndcg10": 0.11256438552814622, "latency_ms": 139.8648862727069}`, trace `data/processed/traces/bge-m3_calibration.jsonl`.
+- E2 used Qwen/Qwen3-Embedding-0.6B@97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3 on calibration (n=11), code `b18099ba4b29d4eed4a80531e9c36bcc6924724d`, metrics `{"recall5": 0.45454545454545453, "recall20": 0.45454545454545453, "ndcg10": 0.16566949732910838, "latency_ms": 66.70145800006304}`, trace `data/processed/traces/Qwen3-Embedding-0.6B_calibration.jsonl`.
+- E3 used openai/gpt-oss-120b at temperature 0 with Qwen/Qwen3-Embedding-0.6B and vectara/hallucination_evaluation_model@de9a5e6ba9ba49531a022dba17e35ffeb2a6fad8 (cutoff 0.5), locked test, code `b18099ba4b29d4eed4a80531e9c36bcc6924724d`, metrics `{"queries": 33, "claims": 17, "citations": 25, "unsupported_claim_rate_pct": 94.11764705882354, "citation_precision": 0.6, "abstention_f1": null, "gold_unanswerable_count": 0, "abstentions": 17, "p95_latency_ms": 64727.06084000055}`, trace `data/processed/traces/phase1_naive_test.jsonl`. All gold questions were answerable.
+
 ### Table 1 — Query-Time Faithfulness Ablation (FinanceBench + CUAD Locked `test` Split)
 | Stage | Unsupported Claim Rate (%) | Citation Precision | Abstention F1 | Math Accuracy (%) | P95 Latency (ms) | Trace File |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| Naive RAG | — | — | — | — | — | `pending` |
+| Naive RAG (FinanceBench) | 94.11764705882354 | 0.6 | Undefined | — | 64727.06084000055 | `data/processed/traces/phase1_naive_test.jsonl` |
 | + Hybrid & Rerank | — | — | — | — | — | `pending` |
 | + Abstention Gate | — | — | — | — | — | `pending` |
 | + Quote + AST Math + HHEM | — | — | — | — | — | `pending` |
@@ -81,6 +92,11 @@
 ---
 
 ## 5. Known Bugs, Blockers & Decisions Log
+- Verified the downloaded calibration ZIP against the pinned inputs and both 11-query traces. Qwen led on Recall@5 (45.45% vs 18.18%) and nDCG@10 (0.1657 vs 0.1126). Recall@20 tied at 45.45%. These are calibration results only. The GPU latency measurement includes retrieval and cannot be compared directly with end-to-end baseline latency.
+- Colab calibration at `b18099b` uses 11 calibration questions, pinned model revisions, CUDA float32 and batches of 16. Run `data/processed/phase1_calibration_colab.ipynb`. Preserve Git HEAD until import. Resume with `python -m scripts.finish_phase1 --calibration-zip data/processed/veriheal_calibration.zip --publish`. Local synthetic smoke test passed for checkpoint reuse and ZIP import. GPU results pending.
+- 2026-12-12 — Verified the local archive `data/processed/veriheal_chunks.zip` against the pinned PDFs and validated all 18,140 chunks in a temporary directory. The T4 covered 2,914 pages in 371 batches. The full corpus contains 4,163 pages in 531 batches across 28 filings. Kept 11 completed CPU outputs and imported 16 GPU outputs. Three GPU filings overlapped completed CPU work and a fourth covered the active Coca-Cola 2017 10-K. Preserved that CPU job and its checkpoints. Count each filing once.
+- Saved T4 recovery output showed 13 completed filings in the ZIP and 259 page batches. Duplicate launch now displays progress instead of raising an exception. Syntax and the active-job branch passed local checks. Verify live progress by comparing checkpoint counts.
+- Colab recovery check added as the first code cell of `notebooks/phase1_colab.ipynb`. Existing outputs preserved and cell syntax checked. The latest saved output showed 11 ZIP saves followed by General Mills pages 17–24. Current remote runtime availability requires a live check.
 - The desktop session ended during CPU parsing. The next check found 804 checkpointed pages and no active worker. `scripts/finish_phase1.py` resumes the parser, calibration, indexing and live evaluation in sequence, runs the verification gates, and publishes only the verified artifacts when invoked with `--publish`. Live stage and runner logs are under `data/processed/`.
 - **Groq credential verified.** The Phase 1 adapter completed a live strict-schema request to `openai/gpt-oss-120b`, parsed one claim, and received the remaining-request header. The earlier credential blocker is resolved. This was a connectivity check using a separate example and is excluded from benchmark results.
 - Local CPU run continued after commit `3955cd6`. Checked 272 chunks from pages 1–40 of the 3M filing: all had text and bounding boxes (484 boxes total). The corpus contains 4,163 PDF pages. The first five completed eight-page checkpoints are under `data/processed/chunks/faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d/`. The parser is resumable. Calibration, selected-vector ingestion and the baseline were queued in dependency order; the live baseline needs a local Groq credential. These counts are parser diagnostics, not benchmark results.
@@ -96,6 +112,4 @@
 ---
 
 ## 6. Next Session Handoff Prompt
-> Finish Docling extraction of the pinned corpus and inspect real PDF bounding boxes.
-> Run calibration, ingest the selected vectors, then run the locked dense baseline with the free-tier credential.
-> Record real traces, metrics and code SHA, verify the phase, push to origin and review before Phase 2.
+> Present Phase 1 results for owner review. Await explicit approval for Phase 2.

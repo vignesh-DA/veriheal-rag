@@ -1,0 +1,52 @@
+{
+  "winner": {
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "manifest": "8651099ecf604154bd15bb29ba0c02dbacf0f67f2ac03cad559939d79b9ab589",
+    "split": "calibration",
+    "git_sha": "b18099ba4b29d4eed4a80531e9c36bcc6924724d",
+    "max_length": 512,
+    "device": "Tesla T4",
+    "precision": "float32",
+    "inputs": "31aede637455df82bf65cbc34588a663d293eca29d3aba79e12d67d58ee97485",
+    "dimension": 1024,
+    "recall5": 0.45454545454545453,
+    "recall20": 0.45454545454545453,
+    "ndcg10": 0.16566949732910838,
+    "latency_ms": 66.70145800006304
+  },
+  "candidates": [
+    {
+      "model": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "manifest": "8651099ecf604154bd15bb29ba0c02dbacf0f67f2ac03cad559939d79b9ab589",
+      "split": "calibration",
+      "git_sha": "b18099ba4b29d4eed4a80531e9c36bcc6924724d",
+      "max_length": 512,
+      "device": "Tesla T4",
+      "precision": "float32",
+      "inputs": "31aede637455df82bf65cbc34588a663d293eca29d3aba79e12d67d58ee97485",
+      "dimension": 1024,
+      "recall5": 0.18181818181818182,
+      "recall20": 0.45454545454545453,
+      "ndcg10": 0.11256438552814622,
+      "latency_ms": 139.8648862727069
+    },
+    {
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "manifest": "8651099ecf604154bd15bb29ba0c02dbacf0f67f2ac03cad559939d79b9ab589",
+      "split": "calibration",
+      "git_sha": "b18099ba4b29d4eed4a80531e9c36bcc6924724d",
+      "max_length": 512,
+      "device": "Tesla T4",
+      "precision": "float32",
+      "inputs": "31aede637455df82bf65cbc34588a663d293eca29d3aba79e12d67d58ee97485",
+      "dimension": 1024,
+      "recall5": 0.45454545454545453,
+      "recall20": 0.45454545454545453,
+      "ndcg10": 0.16566949732910838,
+      "latency_ms": 66.70145800006304
+    }
+  ]
+}

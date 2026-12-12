@@ -1,0 +1,11 @@
+{
+  "queries": 33,
+  "claims": 17,
+  "citations": 25,
+  "unsupported_claim_rate_pct": 94.11764705882354,
+  "citation_precision": 0.6,
+  "abstention_f1": null,
+  "gold_unanswerable_count": 0,
+  "abstentions": 17,
+  "p95_latency_ms": 64727.06084000055
+}
