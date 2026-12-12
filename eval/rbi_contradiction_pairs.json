@@ -1,0 +1,226 @@
+[
+  {
+    "query_id": "rbi-01-1",
+    "chunk": 6,
+    "line": 1,
+    "entailed": "The ratio divides outside liabilities by owned funds.",
+    "contradicted": "The ratio divides owned funds by outside liabilities."
+  },
+  {
+    "query_id": "rbi-01-2",
+    "chunk": 6,
+    "line": 2,
+    "entailed": "The overdue threshold is 90 days.",
+    "contradicted": "Only loans overdue for at least 180 days qualify."
+  },
+  {
+    "query_id": "rbi-01-3",
+    "chunk": 6,
+    "line": 2,
+    "entailed": "Overdue interest can qualify on its own.",
+    "contradicted": "Overdue interest alone can never qualify."
+  },
+  {
+    "query_id": "rbi-01-4",
+    "chunk": 6,
+    "line": 0,
+    "entailed": "Company is defined in the Companies Act of 2013.",
+    "contradicted": "The cited definition is from the Companies Act of 1956."
+  },
+  {
+    "query_id": "rbi-03-1",
+    "chunk": 9,
+    "line": 2,
+    "entailed": "The applicant company must be incorporated in India.",
+    "contradicted": "The company has to be incorporated outside India."
+  },
+  {
+    "query_id": "rbi-03-2",
+    "chunk": 9,
+    "line": 3,
+    "entailed": "Management resources are required.",
+    "contradicted": "No managerial resources are required."
+  },
+  {
+    "query_id": "rbi-03-3",
+    "chunk": 9,
+    "line": 5,
+    "entailed": "Directors must be fit and proper.",
+    "contradicted": "Directors are exempt from fitness checks."
+  },
+  {
+    "query_id": "rbi-03-4",
+    "chunk": 9,
+    "line": 4,
+    "entailed": "An adequate capital structure is required.",
+    "contradicted": "Capital adequacy is unnecessary."
+  },
+  {
+    "query_id": "rbi-04-1",
+    "chunk": 11,
+    "line": 1,
+    "entailed": "Approval lasts twelve months.",
+    "contradicted": "Approval expires after six months."
+  },
+  {
+    "query_id": "rbi-04-2",
+    "chunk": 11,
+    "line": 1,
+    "entailed": "Validity begins when approval is granted.",
+    "contradicted": "Validity starts a year after approval is granted."
+  },
+  {
+    "query_id": "rbi-04-3",
+    "chunk": 11,
+    "line": 2,
+    "entailed": "A technology platform must be set up.",
+    "contradicted": "There is no requirement to establish a technology platform."
+  },
+  {
+    "query_id": "rbi-04-4",
+    "chunk": 11,
+    "line": 2,
+    "entailed": "Compliance must be reported to the Bank.",
+    "contradicted": "Compliance need not be reported to the Bank."
+  },
+  {
+    "query_id": "rbi-06-1",
+    "chunk": 15,
+    "line": 3,
+    "entailed": "Participant due diligence is required.",
+    "contradicted": "Participant due diligence is optional."
+  },
+  {
+    "query_id": "rbi-06-2",
+    "chunk": 15,
+    "line": 4,
+    "entailed": "The borrower must undergo credit assessment.",
+    "contradicted": "The borrower is exempt from credit assessment."
+  },
+  {
+    "query_id": "rbi-06-3",
+    "chunk": 15,
+    "line": 4,
+    "entailed": "Prospective lenders receive borrower risk assessments.",
+    "contradicted": "Borrower risk profiles must be concealed from prospective lenders."
+  },
+  {
+    "query_id": "rbi-06-4",
+    "chunk": 15,
+    "line": 5,
+    "entailed": "Prior explicit consent is required.",
+    "contradicted": "Credit information may be accessed without consent."
+  },
+  {
+    "query_id": "rbi-11-1",
+    "chunk": 23,
+    "line": 0,
+    "entailed": "The Board must approve the code.",
+    "contradicted": "The code requires no Board approval."
+  },
+  {
+    "query_id": "rbi-11-2",
+    "chunk": 23,
+    "line": 0,
+    "entailed": "The code should appear on the website.",
+    "contradicted": "The code must be kept off the website."
+  },
+  {
+    "query_id": "rbi-11-3",
+    "chunk": 24,
+    "line": 0,
+    "entailed": "Staff must avoid coercion during recovery.",
+    "contradicted": "Staff may use coercion to collect loans."
+  },
+  {
+    "query_id": "rbi-11-4",
+    "chunk": 24,
+    "line": 1,
+    "entailed": "Third-party disclosure requires participant consent.",
+    "contradicted": "Third-party disclosure is permitted without consent."
+  },
+  {
+    "query_id": "rbi-12-1",
+    "chunk": 25,
+    "line": 0,
+    "entailed": "The Board approves the grievance policy.",
+    "contradicted": "The Board has no approval role for the grievance policy."
+  },
+  {
+    "query_id": "rbi-12-2",
+    "chunk": 25,
+    "line": 0,
+    "entailed": "The deadline is at most one month.",
+    "contradicted": "Complaints may remain unresolved for two months."
+  },
+  {
+    "query_id": "rbi-12-3",
+    "chunk": 25,
+    "line": 0,
+    "entailed": "The time limit runs from receipt.",
+    "contradicted": "The time limit starts one month after receipt."
+  },
+  {
+    "query_id": "rbi-12-4",
+    "chunk": 25,
+    "line": 2,
+    "entailed": "The grievance officer's contact details must be provided.",
+    "contradicted": "Contact details of the grievance officer must be withheld."
+  },
+  {
+    "query_id": "rbi-13-1",
+    "chunk": 26,
+    "line": 0,
+    "entailed": "The platform is primarily technology driven.",
+    "contradicted": "The platform must operate without technology."
+  },
+  {
+    "query_id": "rbi-13-2",
+    "chunk": 26,
+    "line": 0,
+    "entailed": "Technology should accommodate business growth.",
+    "contradicted": "Technology need not handle growth."
+  },
+  {
+    "query_id": "rbi-13-3",
+    "chunk": 26,
+    "line": 2,
+    "entailed": "Board approval is needed for the continuity plan.",
+    "contradicted": "Board approval is unnecessary for the continuity plan."
+  },
+  {
+    "query_id": "rbi-13-4",
+    "chunk": 26,
+    "line": 1,
+    "entailed": "Records require protection against unauthorized alteration.",
+    "contradicted": "Unauthorized alteration of records is permitted."
+  },
+  {
+    "query_id": "rbi-14-1",
+    "chunk": 26,
+    "line": 3,
+    "entailed": "An audit is required at least every two years.",
+    "contradicted": "An audit once every five years is sufficient."
+  },
+  {
+    "query_id": "rbi-14-2",
+    "chunk": 26,
+    "line": 3,
+    "entailed": "External auditors must be CISA certified.",
+    "contradicted": "External auditors do not need CISA certification."
+  },
+  {
+    "query_id": "rbi-14-3",
+    "chunk": 26,
+    "line": 3,
+    "entailed": "The external audit report is due within one month of submission by the auditor.",
+    "contradicted": "The report need only be filed six months after submission by the auditor."
+  },
+  {
+    "query_id": "rbi-14-4",
+    "chunk": 27,
+    "line": 0,
+    "entailed": "A third party must administer the loans if the platform closes.",
+    "contradicted": "All loan administration must cease when the platform closes."
+  }
+]
