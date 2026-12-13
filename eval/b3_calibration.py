@@ -72,13 +72,21 @@ def calibrate(review, snapshots, out, experiment):
         labels[key] = r
     rows = []
     seen = set()
+    gaps = set()
     for r in read_rows(snapshots):
         key = (r["version"], r["query_id"])
-        if r["split"] != "calibration" or key not in labels or key in seen:
+        if r["split"] != "calibration" or key[1] not in ids or key in seen:
             raise ValueError("Calibration snapshots and reviewed pairs differ")
+        seen.add(key)
+        if r.get("status") == "gap":
+            if not r.get("gap_id") or key in labels:
+                raise ValueError("Invalid calibration gap")
+            gaps.add(key)
+            continue
+        if key not in labels:
+            raise ValueError("Missing independent answer review")
         if hashlib.sha256(r["answer"].encode()).hexdigest() != labels[key]["cached_answer_sha256"]:
             raise ValueError("Reviewed answer differs from cached answer")
-        seen.add(key)
         score = max(cosine(r["embedding"], v) for v in r["changed_vectors"])
         rows.append(
             {
@@ -89,7 +97,12 @@ def calibrate(review, snapshots, out, experiment):
                 "experiment": experiment,
             }
         )
-    if seen != set(labels) or {q for _, q in seen} != ids:
+    versions = {v for v, _ in seen}
+    if (
+        not versions
+        or seen - gaps != set(labels)
+        or seen != {(v, q) for v in versions for q in ids}
+    ):
         raise ValueError("Incomplete calibration coverage")
     out.mkdir(parents=True, exist_ok=False)
     with (out / "scores.jsonl").open("x") as stream:
@@ -110,6 +123,7 @@ def calibrate(review, snapshots, out, experiment):
         ).hexdigest(),
         "git_sha": revision(),
         "trace": fingerprint(rows),
+        "gaps": sorted(gaps),
         "review_sha256": hashlib.sha256(review.read_bytes()).hexdigest(),
         "snapshots_sha256": hashlib.sha256(snapshots.read_bytes()).hexdigest(),
         "balanced_accuracy": accuracy,
