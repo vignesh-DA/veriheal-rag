@@ -1,0 +1,50 @@
+{
+  "split": "calibration",
+  "questions_sha256": "eb8baa8ee6af567eadd60fa164886232065c9270526cc99ba21751d362940f69",
+  "v1": {
+    "source": "https://www.dtf.in/wp-content/files/RBI_Circular_dated_04.10.2017-Master_Direction_-_Non-Banking_Financial_Company_-_Peer_to_Peer_Lending_Platform_Reserve_Bank_Direction_2017.pdf",
+    "issued": "2017-10-04",
+    "circular": "RBI/DNBR/2017-18/57",
+    "sha256": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+    "path": "data/raw/rbi/v1.pdf",
+    "origin": "Third-party archive. No official historical checksum available."
+  },
+  "amendments": [
+    {
+      "version": "v2",
+      "issued": "2024-08-16",
+      "circular": "RBI/2024-25/63",
+      "url": "https://www.caalley.com/rbi24/CIRCULARREVIEWMD0EF8079DFF124A3E9B223F4AAEE6D8A5.pdf",
+      "path": "data/raw/rbi/v2.pdf",
+      "sha256": "2e53b0507d29aab24a28729d6746da99786b5617ac74cc73bf4951c37eeb9643",
+      "pages": 8,
+      "evidence": "data/processed/phase4/v2.pages.jsonl",
+      "evidence_sha256": "141191c907c365907db6a989e5bd1b5917a4d45bd2f48fa260a2e8b9525c95cc",
+      "textless_pages": []
+    },
+    {
+      "version": "v3-digital",
+      "issued": "2025-05-08",
+      "circular": "RBI/2025-26/36",
+      "url": "https://www.fidcindia.org.in/wp-content/uploads/2025/05/RBI-DIGITAL-LENDING-DIRECTIONS-08-05-25.pdf",
+      "path": "data/raw/rbi/v3-digital.pdf",
+      "sha256": "bf8cb37b697f4c9564b2bec6b7f3926cf787a6232b7c4e2d10f55d6e206768f7",
+      "pages": 24,
+      "evidence": "data/processed/phase4/v3-digital.pages.jsonl",
+      "evidence_sha256": "259b1b429d0a55adcf67516a1c388340d18bade3e0f17b481ab3a118507e6448",
+      "textless_pages": []
+    },
+    {
+      "version": "v3-p2p",
+      "issued": "2025-11-28",
+      "circular": "RBI/DOR/2025-26/370",
+      "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/370MD60843CF99DE6468CA026BF367311796E.PDF",
+      "path": "data/raw/rbi/v3-p2p.pdf",
+      "sha256": "babe4df00b40a7ed05421057b65271d870dec9b9f16d1b1ceb7ab72d48ae06a3",
+      "pages": 24,
+      "evidence": "data/processed/phase4/v3-p2p.pages.jsonl",
+      "evidence_sha256": "eefe7c9740e8b4cba3015d59e209a6c0adc9e1e7eb12f3d9e978e31c6e658287",
+      "textless_pages": []
+    }
+  ]
+}

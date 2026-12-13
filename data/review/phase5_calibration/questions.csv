@@ -1,0 +1,33 @@
+query_id,question,section,v1_page
+rbi-01-1,What does the leverage ratio measure?,4,1
+rbi-01-2,How long must a payment be overdue for NPA classification?,4,1
+rbi-01-3,Can an overdue interest payment alone trigger NPA classification?,4,1
+rbi-01-4,Which corporate statute defines a company?,4,1
+rbi-03-1,Where must an applicant be incorporated?,5(2),2
+rbi-03-2,Which management resources must the applicant have?,5(2),2
+rbi-03-3,Whose fitness and propriety is assessed on application?,5(2),2
+rbi-03-4,What financial structure must applicants demonstrate?,5(2),2
+rbi-04-1,How long is in-principle approval valid?,5(2),3
+rbi-04-2,When does the approval validity period start?,5(2),3
+rbi-04-3,What infrastructure must be set up before final registration?,5(2),3
+rbi-04-4,Who receives the report on compliance with approval conditions?,5(2),3
+rbi-06-1,Who must undergo due diligence?,6(2),4
+rbi-06-2,Whose credit risk must the platform assess?,6(2),4
+rbi-06-3,Who receives the borrower risk profile?,6(2),4
+rbi-06-4,What permission is needed to access credit information?,6(2),4
+rbi-11-1,Who approves the Fair Practices Code?,12,7
+rbi-11-2,Where should the Fair Practices Code be published?,12,7
+rbi-11-3,Can recovery staff use coercion?,12,7
+rbi-11-4,May the platform disclose participant information to third parties without consent?,12,7
+rbi-12-1,Who approves the complaint handling policy?,13,7
+rbi-12-2,How long may a complaint remain unresolved at most?,13,7
+rbi-12-3,When does the grievance resolution period begin?,13,7
+rbi-12-4,Whose contact details must be shown for grievances?,13,7
+rbi-13-1,What should drive the platform's operations?,14(1)-(3),8
+rbi-13-2,What capacity requirement applies to technology as the business grows?,14(1)-(3),8
+rbi-13-3,Who approves the business continuity plan?,14(1)-(3),8
+rbi-13-4,What must be protected against unauthorized changes?,14(1)-(3),8
+rbi-14-1,How often must information systems be audited?,14(4)-(5),8
+rbi-14-2,Which professional certification must external IT auditors hold?,14(4)-(5),8
+rbi-14-3,When must the external audit report be submitted?,14(4)-(5),8
+rbi-14-4,Who should manage existing loans if the platform closes?,14(4)-(5),8

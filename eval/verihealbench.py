@@ -27,6 +27,20 @@ def conditions():
     ]
 
 
+def verify_b3_lock(metadata):
+    path = Path(metadata["b3_lock"])
+    record = json.loads(path.read_bytes())
+    rows = [json.loads(line) for line in (path.parent / "scores.jsonl").read_bytes().splitlines()]
+    if (
+        record["split"] != "calibration"
+        or not rows
+        or record["trace"] != fingerprint(rows)
+        or record["b3_cosine"] != metadata["thresholds"]["b3_cosine"]
+        or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["b3_lock_sha256"]
+    ):
+        raise ValueError("B3 threshold differs from its calibration lock")
+
+
 def evaluate(workload, gold, factory, root, metadata):
     """factory(condition) returns a fresh backend. It never receives scorer labels.
 
@@ -56,6 +70,8 @@ def evaluate(workload, gold, factory, root, metadata):
         raise ValueError("Missing run provenance or incorrect split")
     if not -1 <= metadata["thresholds"]["b3_cosine"] <= 1:
         raise ValueError("Missing locked B3 threshold")
+    if not metadata["mocked"]:
+        verify_b3_lock(metadata)
     ids = workload["query_ids"]
     if workload["requests_per_update"] < 1:
         raise ValueError("Empty traffic")
