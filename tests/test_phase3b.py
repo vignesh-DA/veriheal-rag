@@ -56,6 +56,14 @@ def test_rbi_snapshot_and_boxes():
     doc.close()
 
 
+def test_continuous_quote_with_nonbreaking_hyphen():
+    from veriheal.verification import quote_matches
+
+    raw = "The in-principle approval requires a signed report."
+    assert quote_matches("in‑principle approval", raw)
+    assert not quote_matches("in‑principle ... signed report", raw)
+
+
 def test_suite_contract():
     c = questions("calibration")
     t = questions("test")

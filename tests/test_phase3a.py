@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from veriheal.config import Settings
 from veriheal.db.models import CachedResponse, Chunk, Claim, DependencyEdge, Document, Tenant
 from veriheal.db.runtime import run_database_task
-from veriheal.healing.cache_graph import dependents, lineage, lookup, store
+from veriheal.healing.cache_graph import dependents, lineage, lookup, query_cache, store
 from veriheal.ingestion.version_manager import VersionConflict, fence, publish, stage
 from veriheal.verification import AtomicClaim, Calculation
 
@@ -107,6 +107,17 @@ def test_cache_graph_scope_and_integrity():
         rid = await save(engine, t, c)
         result = await hit(engine, t)
         assert result["answer"] == c.text and result["response_id"] == rid
+        class Encoder:
+            def encode(self, texts, *, prompt_name, normalize_embeddings):
+                assert texts == [QUERY] and prompt_name == "query" and normalize_embeddings
+                return [V]
+
+        timings = {}
+        timed = await query_cache(engine, t, AS_OF, QUERY, Encoder(), tau_cache=1, timings=timings)
+        assert 0 < timings["cte_ms"] <= timings["db_lookup_ms"]
+        assert timed["similarity"] == 1
+        assert timings["embed_ms"] > 0 and timings["db_lookup_ms"] > 0
+        assert timings["total_ms"] == pytest.approx(timings["embed_ms"] + timings["db_lookup_ms"])
         path = result["evidence"][0]
         assert path["doc_id"] == doc and path["bboxes"][0]["page"] == 1
         assert path["calculation_json"] == c.calculation.model_dump()

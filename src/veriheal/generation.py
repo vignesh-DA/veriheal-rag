@@ -5,6 +5,7 @@ import logging
 import os
 import time
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from dotenv import dotenv_values
 from filelock import FileLock
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from veriheal.verification import AtomicClaimsResponse
 
@@ -42,6 +43,15 @@ class Answer(BaseModel):
 
 class DailyLimit(Exception):
     pass
+
+
+class InvalidGeneration(RuntimeError):
+    """AiCredits returned invalid structured output after the one allowed retry."""
+
+    def __init__(self, message, *, usage=None, elapsed=0.0):
+        super().__init__(message)
+        self.usage = usage or {}
+        self.elapsed = elapsed
 
 
 ATOMIC_SYSTEM = (
@@ -115,6 +125,111 @@ def generate(prompt, estimated, state_dir, *, transport=None, atomic=False):
         transport=transport, timeout=HTTP_TIMEOUT, event_hooks={"response": [capture_limits]}
     ) as http:
         return _generate(prompt, estimated, state_dir, key, http, headers, atomic)
+
+
+def generate_aicredits(prompt, *, api_key, base_url, transport=None):
+    """Generate one strict atomic answer via the Phase 3 AiCredits route."""
+    if base_url != "https://api.aicredits.in/v1":
+        raise ValueError("Unexpected AiCredits endpoint")
+    if not api_key:
+        raise RuntimeError("AICREDITS_API_KEY is required")
+
+    with httpx.Client(transport=transport, timeout=HTTP_TIMEOUT) as http:
+        client = openai.OpenAI(
+            base_url=base_url,
+            api_key=api_key,
+            http_client=http,
+            timeout=HTTP_TIMEOUT,
+            max_retries=0,
+        )
+        elapsed = 0.0
+        attempts_usage = []
+        last_headers = {}
+        for attempt in range(2):
+            started = time.perf_counter()
+            try:
+                raw = client.chat.completions.with_raw_response.parse(
+                    model=MODEL,
+                    temperature=0,
+                    max_completion_tokens=2048,
+                    messages=[
+                        {"role": "user" if role == "human" else role, "content": content}
+                        for role, content in prompt
+                    ],
+                    response_format=AtomicClaimsResponse,
+                )
+                last_headers = raw.headers
+                body = raw.http_response.json()
+                raw_usage = body.get("usage") or {}
+                attempts_usage.append(
+                    {
+                        "input_tokens": raw_usage.get("prompt_tokens", 0),
+                        "output_tokens": raw_usage.get("completion_tokens", 0),
+                        "total_tokens": raw_usage.get("total_tokens", 0),
+                        "cost_inr": raw.headers.get("x-aicredits-cost-inr"),
+                    }
+                )
+                completion = raw.parse()
+                choice = completion.choices[0]
+                if raw.status_code != 200:
+                    raise RuntimeError("AiCredits response did not confirm HTTP 200")
+                if completion.model not in (MODEL, MODEL.split("/")[-1]):
+                    raise ValueError("Unexpected AiCredits response model")
+                if choice.finish_reason == "stop" and choice.message.parsed is not None:
+                    elapsed += time.perf_counter() - started
+                    costs = []
+                    for record in attempts_usage:
+                        if record["cost_inr"] is not None:
+                            try:
+                                costs.append(Decimal(record["cost_inr"]))
+                            except InvalidOperation:
+                                pass
+                    result_usage = {
+                        "provider": "aicredits",
+                        "upstream": last_headers.get("x-aicredits-provider", "").lower(),
+                        "http_status": raw.status_code,
+                        "input_tokens": sum(r["input_tokens"] for r in attempts_usage),
+                        "output_tokens": sum(r["output_tokens"] for r in attempts_usage),
+                        "total_tokens": sum(r["total_tokens"] for r in attempts_usage),
+                        "rate_limit_backoff_ms": 0.0,
+                        "request_id": last_headers.get("x-request-id"),
+                        "response_model": completion.model,
+                        "cost_inr": str(sum(costs, Decimal(0))) if costs else None,
+                    }
+                    return choice.message.parsed, result_usage, elapsed, None
+            except openai.BadRequestError as exc:
+                last_headers = exc.response.headers
+                body = exc.body if isinstance(exc.body, dict) else {}
+                details = body.get("error", body)
+                if not isinstance(details, dict) or details.get("code") != "json_validate_failed":
+                    raise
+            except (openai.LengthFinishReasonError, ValidationError):
+                pass
+            finally:
+                elapsed += time.perf_counter() - started
+
+        costs = []
+        for record in attempts_usage:
+            if record["cost_inr"] is not None:
+                try:
+                    costs.append(Decimal(record["cost_inr"]))
+                except InvalidOperation:
+                    pass
+        failure_usage = {
+            "provider": "aicredits",
+            "upstream": last_headers.get("x-aicredits-provider", "").lower(),
+            "http_status": 200 if attempts_usage else None,
+            "input_tokens": sum(r["input_tokens"] for r in attempts_usage),
+            "output_tokens": sum(r["output_tokens"] for r in attempts_usage),
+            "total_tokens": sum(r["total_tokens"] for r in attempts_usage),
+            "rate_limit_backoff_ms": 0.0,
+            "request_id": last_headers.get("x-request-id"),
+            "response_model": MODEL,
+            "cost_inr": str(sum(costs, Decimal(0))) if costs else None,
+        }
+        raise InvalidGeneration(
+            "AiCredits strict JSON failed after one retry", usage=failure_usage, elapsed=elapsed
+        )
 
 
 def retry_after_seconds(value):

@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import time
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, insert, select, text, update
@@ -187,7 +188,7 @@ async def store(
     return rid
 
 
-async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache):
+async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, timings=None):
     """A missing calibration lock disables semantic hits. No generator call."""
     if tau_cache is None:
         return None
@@ -232,7 +233,10 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache):
         ).all()
         if not children or any(c.status != "VALID" or c.invalid_at for c in children):
             return None
+        traversal_start = time.perf_counter()
         paths = [p for p in await lineage(db, tenant, row.response_id) if p.live]
+        if timings is not None:
+            timings["cte_ms"] = (time.perf_counter() - traversal_start) * 1000
         if (
             len(paths) != len(children)
             or {p.claim_id for p in paths} != {c.claim_id for c in children}
@@ -258,10 +262,19 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache):
         }
 
 
-async def query_cache(engine, tenant, as_of, question, encoder, *, tau_cache):
+async def query_cache(engine, tenant, as_of, question, encoder, *, tau_cache, timings=None):
+    if timings is not None:
+        timings.update(embed_ms=0.0, db_lookup_ms=0.0, total_ms=0.0, cte_ms=None)
     if tau_cache is None:
         return None
+    start = time.perf_counter()
     embeddings = await asyncio.to_thread(
         encoder.encode, [question], prompt_name="query", normalize_embeddings=True
     )
-    return await lookup(engine, tenant, as_of, question, embeddings[0], tau_cache=tau_cache)
+    encoded = time.perf_counter()
+    hit = await lookup(engine, tenant, as_of, question, embeddings[0], tau_cache=tau_cache, timings=timings)
+    if timings is not None:
+        end = time.perf_counter()
+        timings.update(embed_ms=(encoded - start) * 1000, db_lookup_ms=(end - encoded) * 1000,
+                       total_ms=(end - start) * 1000)
+    return hit

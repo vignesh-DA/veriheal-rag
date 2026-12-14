@@ -30,7 +30,7 @@ def normalized(text):
     # Preserve word boundaries, signs, decimal points and other semantic punctuation.
     return " ".join(
         unicodedata.normalize("NFC", text)
-        .translate(str.maketrans({"“": '"', "”": '"', "’": "'", "‘": "'", "–": "-", "−": "-"}))
+        .translate(str.maketrans({"“": '"', "”": '"', "’": "'", "‘": "'", "‑": "-", "–": "-", "−": "-"}))
         .split()
     )
 
