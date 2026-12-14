@@ -300,4 +300,19 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 
 - Repo metadata confirms an earlier held-out test evaluation exists: E11/Phase 3 execution and replay artifacts are recorded under `data/processed/phase3/`, with a replay `summary.json` and published Phase 3 artifacts. No test answers, verdicts, or metrics were inspected for this audit.
 - Using the pinned Qwen tokenizer at `97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3` on the exact contextualized chunk text (no query prefix; special tokens included), v2 had 0/17 chunks over 512 tokens, maximum 255; v3 had 0/71 over 512, maximum 250. The long-sequence warning during Docling parsing was for an intermediate parser input; the resulting Qwen chunk inputs are within the limit, so no additional sub-512 split is indicated.
-- No B3 scores or threshold were computed; the 0–3 pause gate remains active.
+- At the time of the split/token audit, no B3 scores or threshold had been computed. The subsequent calibration run and its results are recorded under E14 below; the supervised 0–3 gate remains active.
+
+### E14 — B3 one-class null-FPR calibration (2026-12-14)
+
+- Run: `uv run --offline python -m eval.b3_calibration calibrate --review data/review/phase5_calibration/review_rows.jsonl --snapshots data/review/phase5_calibration/snapshots/f580c80_v2024_v2025.jsonl.gz --out data/processed/phase5/E14_b3_null_fpr --experiment E14 --objective one_class_null_fpr --target-fpr 0.05` with `HF_HUB_OFFLINE=1`. The run read the 32-query calibration definition only. It used 42 reviewed versioned cached pairs, excluded 2 `BASELINE_ERROR` pairs, and retained the 20 open-gap version rows in coverage validation.
+- Provenance: RBI 2017 v1 SHA-256 `c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a`; amendment snapshot SHA-256 `2fe669013933b3188dcb3c0d9823418339d7cdcb099835e038169cc432d78b92`; review SHA-256 `b79b36f2b8bbafe93cc9a667536d48dabcaaa76b15cc2c896f907d2979525c75`; code commit `af13e6ccc4c711a7190998c2a1f134c432530778`; score trace SHA-256 `578ae351d4c845ab703f26a3c729228f28d825a5e442ca0d280e6a1104e2db99`; lock SHA-256 `d87ab1299e0f32d2bc228b375bf42832bcf0e04fdce59b63cd1a6921ba602be4`.
+- Calibration: Qwen/Qwen3-Embedding-0.6B@`97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3`, CPU, seed 42, calibration split. One distinct stale query was recorded descriptively and not used for fitting. The fit used 41 `STABLE` scores. With `n=41`, target FPR `0.05`, `k=40`, the order statistic was `0.5969185460672755`; the tie-safe cutoff for the evaluator's `score >= b3_cosine` comparator is `b3_cosine=0.5969185460672756`.
+- Stable score summary (linear-interpolated P95) and empirical FPR:
+
+| Version | Stable pairs | Min | Median | P95 | Max | Empirical FPR |
+|---|---:|---:|---:|---:|---:|---:|
+| 2024 | 21 | 0.2381005213740127 | 0.3385202264620694 | 0.4901619665803828 | 0.4921628189997747 | 0.0 |
+| 2025 | 20 | 0.3895531872924669 | 0.5163055577438195 | 0.6039137397382208 | 0.7368224194861815 | 0.05 |
+
+- Overall empirical calibration FPR was `0.024390243902439025` (1/41). The single stale pair's score was `0.5196247791639864`; `scores.jsonl` marks it `used_for_threshold=false` and `threshold_role=descriptive_only`. Lock validation through `eval.verihealbench.verify_b3_lock` passed. No held-out test split was accessed or run.
+- Raw artifacts: `data/processed/phase5/E14_b3_null_fpr/{scores.jsonl,exclusions.jsonl,lock.json}`. No supervised F1 or balanced-accuracy threshold was fitted; the 0–3 gate remains the controlling rule for deciding whether to proceed to held-out evaluation.

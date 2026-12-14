@@ -1,0 +1,132 @@
+{
+  "experiment": "E14",
+  "split": "calibration",
+  "model": "Qwen/Qwen3-Embedding-0.6B",
+  "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "hardware": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "seed": 42,
+  "dataset": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "amendments_sha256": "27b2cf3fe142f21d5aa2eb249da52e71b914250b7c93976c37127d8974203fef",
+  "git_sha": "af13e6ccc4c711a7190998c2a1f134c432530778",
+  "trace": "578ae351d4c845ab703f26a3c729228f28d825a5e442ca0d280e6a1104e2db99",
+  "gaps": [
+    [
+      "2024",
+      "rbi-01-3"
+    ],
+    [
+      "2024",
+      "rbi-03-1"
+    ],
+    [
+      "2024",
+      "rbi-03-3"
+    ],
+    [
+      "2024",
+      "rbi-03-4"
+    ],
+    [
+      "2024",
+      "rbi-04-3"
+    ],
+    [
+      "2024",
+      "rbi-06-2"
+    ],
+    [
+      "2024",
+      "rbi-11-1"
+    ],
+    [
+      "2024",
+      "rbi-11-2"
+    ],
+    [
+      "2024",
+      "rbi-13-2"
+    ],
+    [
+      "2024",
+      "rbi-14-3"
+    ],
+    [
+      "2025",
+      "rbi-01-3"
+    ],
+    [
+      "2025",
+      "rbi-03-1"
+    ],
+    [
+      "2025",
+      "rbi-03-3"
+    ],
+    [
+      "2025",
+      "rbi-03-4"
+    ],
+    [
+      "2025",
+      "rbi-04-3"
+    ],
+    [
+      "2025",
+      "rbi-06-2"
+    ],
+    [
+      "2025",
+      "rbi-11-1"
+    ],
+    [
+      "2025",
+      "rbi-11-2"
+    ],
+    [
+      "2025",
+      "rbi-13-2"
+    ],
+    [
+      "2025",
+      "rbi-14-3"
+    ]
+  ],
+  "scored_pairs": 42,
+  "excluded_baseline_error_queries": [
+    "rbi-13-1"
+  ],
+  "excluded_baseline_error_pairs": 2,
+  "classification_metrics": null,
+  "classification_metrics_by_version": null,
+  "calibration_fpr": 0.024390243902439025,
+  "calibration_fpr_by_version": {
+    "2024": 0.0,
+    "2025": 0.05
+  },
+  "stable_score_summary_by_version": {
+    "2024": {
+      "min": 0.2381005213740127,
+      "median": 0.3385202264620694,
+      "p95_linear": 0.4901619665803828,
+      "max": 0.4921628189997747
+    },
+    "2025": {
+      "min": 0.3895531872924669,
+      "median": 0.5163055577438195,
+      "p95_linear": 0.6039137397382208,
+      "max": 0.7368224194861815
+    }
+  },
+  "calibration_objective": "one_class_null_fpr",
+  "target_fpr": 0.05,
+  "gate_fallback_reason": "distinct_stale_ids_in_0_to_3",
+  "distinct_stale_ids": 1,
+  "stable_pairs_used_for_threshold": 41,
+  "null_fpr_quantile_k": 40,
+  "null_fpr_order_statistic": 0.5969185460672755,
+  "review_sha256": "b79b36f2b8bbafe93cc9a667536d48dabcaaa76b15cc2c896f907d2979525c75",
+  "snapshots_sha256": "2fe669013933b3188dcb3c0d9823418339d7cdcb099835e038169cc432d78b92",
+  "balanced_accuracy": null,
+  "b3_cosine": 0.5969185460672756,
+  "objective": "finite-sample null-FPR quantile from STABLE scores; tie-safe >= comparator"
+}
