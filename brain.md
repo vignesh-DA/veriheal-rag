@@ -275,3 +275,29 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 - `uv run --offline ruff check --no-cache scripts/prepare_rbi.py scripts/build_b3_snapshots.py` passed. `uv run --offline pytest -q tests/test_phase5_components.py -k blind_review_converter -p no:cacheprovider --tb=line` returned 12 passed, 5 deselected; `uv run --offline pytest -q tests/test_b3_calibration.py -p no:cacheprovider --tb=line` returned 2 passed. `uv` printed a sandbox warning that it could not acquire `.venv/.lock`; commands completed successfully using the existing environment and a temporary `UV_CACHE_DIR`.
 - This is data preparation, not an evaluation experiment. No B3 similarities, scores, threshold, test-split content, or live API calls were run. Keep the 0–3 distinct-stale-query pause gate; current independently reviewed labels remain 0 stale for 2024 and 1 for 2025, so B3 calibration remains paused.
 - The 10 open-gap mappings are in `data/review/phase5_calibration/open_gap_crosswalk.csv`; each maps to its 2017 source paragraph, and the 2024 crosswalk states no direct replacement in the circular. The file notes the related Annex provisions where relevant.
+
+### RBI split and token-length audit (2026-12-14)
+
+- Split provenance is incomplete: the repo has no RBI split-generation script or split manifest/seed. Commit `4f6f7bc` added the already-partitioned `data/rbi_calibration.jsonl` and `data/rbi_test.jsonl`; `scripts/index_rbi.py` only loads and validates them. Metadata is section/prefix-disjoint, not random. Seed `42` in the E10/E11 records is experiment metadata, not documented split provenance. Whether the grouping was deliberately chapter-based or manually assigned is unverified.
+- Metadata-only query counts by RBI prefix and 2017 section:
+
+| Prefix | 2017 section | Calibration | Test |
+|---|---|---:|---:|
+| rbi-01 | 4 | 4 | 0 |
+| rbi-02 | 5(1) | 0 | 4 |
+| rbi-03 | 5(2) | 4 | 0 |
+| rbi-04 | 5(2) | 4 | 0 |
+| rbi-05 | 6(1) | 0 | 4 |
+| rbi-06 | 6(2) | 4 | 0 |
+| rbi-07 | 6(1)(vi)-(x) | 0 | 4 |
+| rbi-08 | 7 | 0 | 4 |
+| rbi-09 | 9 | 0 | 4 |
+| rbi-10 | 11(1)-(3) | 0 | 4 |
+| rbi-11 | 12 | 4 | 0 |
+| rbi-12 | 13 | 4 | 0 |
+| rbi-13 | 14(1)-(3) | 4 | 0 |
+| rbi-14 | 14(4)-(5) | 4 | 0 |
+
+- Repo metadata confirms an earlier held-out test evaluation exists: E11/Phase 3 execution and replay artifacts are recorded under `data/processed/phase3/`, with a replay `summary.json` and published Phase 3 artifacts. No test answers, verdicts, or metrics were inspected for this audit.
+- Using the pinned Qwen tokenizer at `97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3` on the exact contextualized chunk text (no query prefix; special tokens included), v2 had 0/17 chunks over 512 tokens, maximum 255; v3 had 0/71 over 512, maximum 250. The long-sequence warning during Docling parsing was for an intermediate parser input; the resulting Qwen chunk inputs are within the limit, so no additional sub-512 split is indicated.
+- No B3 scores or threshold were computed; the 0–3 pause gate remains active.
