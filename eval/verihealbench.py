@@ -11,6 +11,8 @@ from pathlib import Path
 
 from veriheal.experiments import fingerprint
 
+MAX_B3_THRESHOLD = math.nextafter(1.0, math.inf)
+
 
 def cosine(a, b):
     if len(a) != len(b) or not a or not all(math.isfinite(x) for x in [*a, *b]):
@@ -18,7 +20,7 @@ def cosine(a, b):
     n = math.sqrt(sum(x * x for x in a) * sum(x * x for x in b))
     if not n:
         raise ValueError("Zero vector")
-    return sum(x * y for x, y in zip(a, b, strict=True)) / n
+    return min(1.0, max(-1.0, sum(x * y for x, y in zip(a, b, strict=True)) / n))
 
 
 def conditions():
@@ -31,11 +33,14 @@ def verify_b3_lock(metadata):
     path = Path(metadata["b3_lock"])
     record = json.loads(path.read_bytes())
     rows = [json.loads(line) for line in (path.parent / "scores.jsonl").read_bytes().splitlines()]
+    threshold = metadata["thresholds"]["b3_cosine"]
     if (
         record["split"] != "calibration"
         or not rows
         or record["trace"] != fingerprint(rows)
-        or record["b3_cosine"] != metadata["thresholds"]["b3_cosine"]
+        or record["b3_cosine"] != threshold
+        or not math.isfinite(threshold)
+        or not -1 <= threshold <= MAX_B3_THRESHOLD
         or hashlib.sha256(path.read_bytes()).hexdigest() != metadata["b3_lock_sha256"]
     ):
         raise ValueError("B3 threshold differs from its calibration lock")
@@ -68,7 +73,7 @@ def evaluate(workload, gold, factory, root, metadata):
     }
     if not required <= metadata.keys() or metadata["split"] != "test":
         raise ValueError("Missing run provenance or incorrect split")
-    if not -1 <= metadata["thresholds"]["b3_cosine"] <= 1:
+    if not -1 <= metadata["thresholds"]["b3_cosine"] <= MAX_B3_THRESHOLD:
         raise ValueError("Missing locked B3 threshold")
     if not metadata["mocked"]:
         verify_b3_lock(metadata)
