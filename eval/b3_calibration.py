@@ -52,6 +52,22 @@ def select_threshold(rows):
     return max(objective(t) for t in {1.0, -1.0, *(r["score"] for r in rows)})
 
 
+def classification_metrics(rows, threshold):
+    tp = sum(bool(r["stale"]) and r["score"] >= threshold for r in rows)
+    fp = sum(not r["stale"] and r["score"] >= threshold for r in rows)
+    tn = sum(not r["stale"] and r["score"] < threshold for r in rows)
+    fn = sum(bool(r["stale"]) and r["score"] < threshold for r in rows)
+    return {
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "precision": tp / (tp + fp) if tp + fp else None,
+        "recall": tp / (tp + fn) if tp + fn else None,
+        "false_positive_staleness_rate": fp / (fp + tn) if fp + tn else None,
+    }
+
+
 def calibrate(review, snapshots, out, experiment):
     # Snapshots come from the same initialized cache and change vectors as replay.
     # The reviewer supplies labels separately, without seeing similarity scores.
@@ -59,18 +75,30 @@ def calibrate(review, snapshots, out, experiment):
     labels = {}
     for r in read_rows(review):
         key = (r["version"], r["query_id"])
+        baseline_error = r.get("baseline_error", False)
+        excluded = r.get("exclude_from_b3", False)
+        if type(baseline_error) is not bool or type(excluded) is not bool:
+            raise ValueError("Invalid baseline-error exclusion flags")
         if (
             r["split"] != "calibration"
             or key[1] not in ids
             or key in labels
-            or type(r["stale"]) is not bool
             or not r["reviewer"]
             or not r["citation"]
             or not r["cached_answer_sha256"]
+            or (baseline_error != excluded)
+            or (baseline_error and (r.get("verdict") != "BASELINE_ERROR" or r["stale"] is not None))
+            or (not baseline_error and (r.get("verdict") not in (None, "STABLE", "STALE") or type(r["stale"]) is not bool))
         ):
             raise ValueError("Invalid independently reviewed calibration pair")
         labels[key] = r
+    baseline_state = {}
+    for (version, query_id), row in labels.items():
+        baseline_state.setdefault(query_id, set()).add(row.get("exclude_from_b3", False))
+    if any(len(states) != 1 for states in baseline_state.values()):
+        raise ValueError("A baseline-error query must be excluded in every reviewed version")
     rows = []
+    exclusions = []
     seen = set()
     gaps = set()
     for r in read_rows(snapshots):
@@ -87,6 +115,17 @@ def calibrate(review, snapshots, out, experiment):
             raise ValueError("Missing independent answer review")
         if hashlib.sha256(r["answer"].encode()).hexdigest() != labels[key]["cached_answer_sha256"]:
             raise ValueError("Reviewed answer differs from cached answer")
+        if labels[key].get("exclude_from_b3", False):
+            exclusions.append(
+                {
+                    "version": key[0],
+                    "query_id": key[1],
+                    "reason": "BASELINE_ERROR",
+                    "review": labels[key],
+                    "experiment": experiment,
+                }
+            )
+            continue
         score = max(cosine(r["embedding"], v) for v in r["changed_vectors"])
         rows.append(
             {
@@ -108,7 +147,15 @@ def calibrate(review, snapshots, out, experiment):
     with (out / "scores.jsonl").open("x") as stream:
         for r in rows:
             stream.write(json.dumps(r) + "\n")
+    with (out / "exclusions.jsonl").open("x") as stream:
+        for r in exclusions:
+            stream.write(json.dumps(r) + "\n")
     accuracy, threshold = select_threshold(rows)
+    metrics = classification_metrics(rows, threshold)
+    per_version_metrics = {
+        version: classification_metrics([r for r in rows if r["version"] == version], threshold)
+        for version in sorted({r["version"] for r in rows})
+    }
     seed = json.loads(Path("data/processed/phase3/seed_config.json").read_bytes())["cache"]
     lock = {
         "experiment": experiment,
@@ -124,6 +171,11 @@ def calibrate(review, snapshots, out, experiment):
         "git_sha": revision(),
         "trace": fingerprint(rows),
         "gaps": sorted(gaps),
+        "scored_pairs": len(rows),
+        "excluded_baseline_error_queries": sorted({r["query_id"] for r in exclusions}),
+        "excluded_baseline_error_pairs": len(exclusions),
+        "classification_metrics": metrics,
+        "classification_metrics_by_version": per_version_metrics,
         "review_sha256": hashlib.sha256(review.read_bytes()).hexdigest(),
         "snapshots_sha256": hashlib.sha256(snapshots.read_bytes()).hexdigest(),
         "balanced_accuracy": accuracy,
@@ -132,6 +184,12 @@ def calibrate(review, snapshots, out, experiment):
     }
     with (out / "lock.json").open("x") as stream:
         json.dump(lock, stream, indent=2)
+    print(
+        f"scored_pairs={len(rows)} excluded_baseline_error_queries="
+        f"{len(lock['excluded_baseline_error_queries'])} "
+        f"excluded_baseline_error_pairs={len(exclusions)} "
+        f"balanced_accuracy={accuracy!r} b3_cosine={threshold!r} metrics={json.dumps(metrics, sort_keys=True)}"
+    )
 
 
 if __name__ == "__main__":
