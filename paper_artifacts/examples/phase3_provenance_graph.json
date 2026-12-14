@@ -1,0 +1,100 @@
+{
+  "experiment": "E11",
+  "probe": {
+    "query_id": "rbi-01-1",
+    "split": "calibration",
+    "git_sha": "f580c80aa724d846cf4c8949686b09f9dd9894d4",
+    "embed_ms": 11648.848999999927,
+    "db_lookup_ms": 3261.3785000000917,
+    "total_ms": 14910.227500000019,
+    "cte_ms": 329.7312000001966,
+    "similarity": 0.9997903394854506,
+    "inference_latency_ms": 14910.227500000019,
+    "rate_limit_backoff_ms": 0,
+    "expected": "cfc7c671-992c-55ac-baad-be903e7febb3",
+    "returned": "cfc7c671-992c-55ac-baad-be903e7febb3",
+    "audit_cte_ms": 10.29989999983627,
+    "paths": [
+      {
+        "doc_id": "5051a5da-f865-4da5-a5f7-207a965cceb6",
+        "logical_doc_key": "rbi-p2p",
+        "version_num": 1,
+        "document_sha256": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+        "chunk_id": "ddfcb9c0-b969-43e5-8d45-7a2ec9113062",
+        "page_numbers": [
+          1,
+          2
+        ],
+        "bboxes": [
+          {
+            "b": 138.35687284294238,
+            "l": 89.98523999999986,
+            "r": 523.0627919999998,
+            "t": 167.77571999999998,
+            "page": 1,
+            "coord_origin": "BOTTOMLEFT"
+          },
+          {
+            "b": 100.43195284294234,
+            "l": 90.01817999999969,
+            "r": 523.0144799999997,
+            "t": 129.79590000000007,
+            "page": 1,
+            "coord_origin": "BOTTOMLEFT"
+          },
+          {
+            "b": 62.45213284294232,
+            "l": 90.01817999999963,
+            "r": 522.9376199999997,
+            "t": 91.87098000000003,
+            "page": 1,
+            "coord_origin": "BOTTOMLEFT"
+          },
+          {
+            "b": 747.8772528429424,
+            "l": 89.99790000000002,
+            "r": 522.9360059999999,
+            "t": 777.2412,
+            "page": 2,
+            "coord_origin": "BOTTOMLEFT"
+          },
+          {
+            "b": 690.9349728429424,
+            "l": 90.00888000000003,
+            "r": 523.044708,
+            "t": 739.26138,
+            "page": 2,
+            "coord_origin": "BOTTOMLEFT"
+          },
+          {
+            "b": 633.9926928429425,
+            "l": 90.00887999999998,
+            "r": 523.0403160000002,
+            "t": 682.3740000000001,
+            "page": 2,
+            "coord_origin": "BOTTOMLEFT"
+          }
+        ],
+        "section_path": "4. Definitions",
+        "raw_text": "- (i) \"Company\" means a company as defined in clause (20) of section 2 of the Companies Act, 2013;\n- (ii) \"Leverage Ratio\" means the Total Outside Liabilities divided by Owned Funds, of the NBFC-P2P.\n- (iii) \"Nonperforming asset\" (NPA) means a loan where interest and/ or installment of principal remain overdue for a period of 90 days or more.\n- (iv) \"Participant\" means a person who has entered into an arrangement with an NBFCP2P to lend on it or to avail of loan facilitation services provided by it;\n- (v) \"Peer to Peer Lending Platform\" means an intermediary providing the services of loan facilitation via online medium or otherwise, to the participants as defined at Item (iv) of sub-paragraph (1) of paragraph 4 of these directions;\n- (vi) \"Non-banking financial company - Peer to Peer Lending Platform\" (NBFC-P2P) means a non-banking institution which carries on the business of a Peer to Peer Lending Platform.",
+        "claim_id": "b4949b24-0b37-4327-9bec-575490574a10",
+        "statement": "The leverage ratio measures the total outside liabilities divided by owned funds of the NBFC\u2011P2P.",
+        "verbatim_quote": "\"Leverage Ratio\" means the Total Outside Liabilities divided by Owned Funds, of the NBFC-P2P.",
+        "calculation_json": null,
+        "response_id": "cfc7c671-992c-55ac-baad-be903e7febb3",
+        "live": true
+      }
+    ],
+    "elapsed_ms": 14925.408000000061,
+    "run_id": "6641a9728258433c920b47b139f19b5bb4a49b96b0540d065aab87b22be70661"
+  },
+  "query": "What does the leverage ratio measure?",
+  "answer": [
+    {
+      "text": "The leverage ratio measures the total outside liabilities divided by owned funds of the NBFC\u2011P2P.",
+      "source_id": "ddfcb9c0-b969-43e5-8d45-7a2ec9113062",
+      "verbatim_quote": "\"Leverage Ratio\" means the Total Outside Liabilities divided by Owned Funds, of the NBFC-P2P.",
+      "calculation": null
+    }
+  ]
+}
