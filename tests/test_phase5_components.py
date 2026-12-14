@@ -76,8 +76,9 @@ def _workbook(path, snapshot, *, change=None):
             cells = [row["query_id"], f"OPEN_GAP ({row['gap_id']})", "", "", "", "", "", ""]
         values.append(cells)
     if change:
-        row_number, column_number, new_value = change
-        values[row_number][column_number] = new_value
+        changes = change if isinstance(change, list) else [change]
+        for row_number, column_number, new_value in changes:
+            values[row_number][column_number] = new_value
 
     def inline_cell(ref, value):
         if value in (None, ""):
@@ -120,7 +121,7 @@ def _inputs(tmp_path, *, change=None):
     _workbook(workbook_path, snapshot, change=change)
     readme = tmp_path / "README.md"
     readme.write_text(
-        "query_id split version cached_answer_sha256 stale reviewer citation STABLE STALE AMENDED document/version supporting text", encoding="utf-8"
+        "query_id split version cached_answer_sha256 stale reviewer citation STABLE STALE BASELINE_ERROR exclude_from_b3 document/version supporting text", encoding="utf-8"
     )
     return snapshot_path, workbook_path, readme
 
@@ -132,13 +133,43 @@ def test_blind_review_converter_emits_two_version_rows_and_skips_gaps(tmp_path, 
     rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
     assert len(rows) == 44
     assert set(rows[0]) == {
-        "query_id", "split", "version", "cached_answer_sha256", "stale", "reviewer", "citation"
+        "query_id", "split", "version", "cached_answer_sha256", "verdict", "stale",
+        "baseline_error", "exclude_from_b3", "reviewer", "citation"
     }
     assert sum(row["version"] == "2024" for row in rows) == 22
     assert sum(row["version"] == "2025" for row in rows) == 22
     assert all(row["split"] == "calibration" and row["stale"] is True for row in rows if row["version"] == "2024")
     assert all(row["stale"] is False for row in rows if row["version"] == "2025")
-    assert "cached_answers=22 review_rows=44 open_gaps_skipped=10" in capsys.readouterr().out
+    assert "cached_answers=22 review_rows=44 baseline_error_queries=0 baseline_error_pairs=0 open_gaps_skipped=10" in capsys.readouterr().out
+
+
+def test_blind_review_converter_preserves_baseline_error_in_audit_jsonl(tmp_path):
+    snapshot, workbook, readme = _inputs(
+        tmp_path,
+        change=[
+            (1, 3, "BASELINE_ERROR"),
+            (1, 4, "BASELINE_ERROR — Baseline answer does not match the mapped 2017 provision."),
+            (1, 5, "BASELINE_ERROR"),
+            (1, 6, "BASELINE_ERROR — Baseline answer does not match the mapped 2017 provision."),
+        ],
+    )
+    out = tmp_path / "review.jsonl"
+    convert(workbook, snapshot, readme, out)
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    baseline = [row for row in rows if row["query_id"] == "q-0"]
+    assert len(baseline) == 2
+    assert all(row["verdict"] == "BASELINE_ERROR" for row in baseline)
+    assert all(row["baseline_error"] and row["exclude_from_b3"] for row in baseline)
+    assert all(row["stale"] is None and "does not match" in row["citation"] for row in baseline)
+
+
+def test_blind_review_converter_requires_baseline_error_on_both_versions(tmp_path):
+    snapshot, workbook, readme = _inputs(
+        tmp_path,
+        change=(1, 3, "BASELINE_ERROR"),
+    )
+    with pytest.raises(ValueError, match="must apply to both versions"):
+        convert(workbook, snapshot, readme, tmp_path / "out.jsonl")
 
 
 @pytest.mark.parametrize(
@@ -146,6 +177,10 @@ def test_blind_review_converter_emits_two_version_rows_and_skips_gaps(tmp_path, 
     [
         (1, 3, ""),
         (1, 3, "NEEDS REVIEW"),
+        (1, 3, "stale"),
+        (1, 3, "STALE "),
+        (1, 3, "AMENDED"),
+        (1, 3, "BASELINE_ERROR "),
         (1, 2, "bad-sha256"),
         (1, 4, ""),
         (1, 7, ""),

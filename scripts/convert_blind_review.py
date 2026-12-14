@@ -20,8 +20,9 @@ REVIEW_FIELDS = {
     "2025 citation and supporting text",
     "Reviewer",
 }
-TRUE_LABELS = {"STALE", "AMENDED"}
+TRUE_LABELS = {"STALE"}
 FALSE_LABEL = "STABLE"
+BASELINE_ERROR = "BASELINE_ERROR"
 
 
 def _column(reference):
@@ -128,7 +129,8 @@ def _citation(value, query_id, version):
 def convert(review, snapshots, readme, out):
     required_readme_terms = (
         "query_id", "split", "version", "cached_answer_sha256", "stale", "reviewer",
-        "citation", "STABLE", "STALE", "AMENDED", "document/version", "supporting text",
+        "citation", "STABLE", "STALE", "BASELINE_ERROR", "exclude_from_b3",
+        "document/version", "supporting text",
     )
     instructions = readme.read_text(encoding="utf-8")
     if any(term not in instructions for term in required_readme_terms):
@@ -152,6 +154,7 @@ def convert(review, snapshots, readme, out):
         raise ValueError("Workbook query IDs do not match the calibration snapshot")
 
     output_rows = []
+    baseline_error_ids = set()
     for query_id, row in snapshot_by_id.items():
         if row.get("split") != "calibration":
             raise ValueError("Snapshot contains a non-calibration row")
@@ -179,33 +182,47 @@ def convert(review, snapshots, readme, out):
         reviewer = cells.get("Reviewer")
         if reviewer is None or not str(reviewer).strip():
             raise ValueError(f"{query_id}: blank reviewer")
+        verdicts = {version: cells.get(f"{version} verdict") for version in ("2024", "2025")}
+        if any(v is None or not isinstance(v, str) or not v for v in verdicts.values()):
+            raise ValueError(f"{query_id}: blank verdict")
+        if any(v not in TRUE_LABELS | {FALSE_LABEL, BASELINE_ERROR} for v in verdicts.values()):
+            raise ValueError(f"{query_id}: invalid verdict")
+        is_baseline_error = BASELINE_ERROR in verdicts.values()
+        if is_baseline_error and set(verdicts.values()) != {BASELINE_ERROR}:
+            raise ValueError(f"{query_id}: BASELINE_ERROR must apply to both versions")
+        if is_baseline_error:
+            baseline_error_ids.add(query_id)
         for version in ("2024", "2025"):
-            verdict = cells.get(f"{version} verdict")
-            if verdict is None or not str(verdict).strip():
-                raise ValueError(f"{query_id} {version}: blank verdict")
-            verdict = str(verdict).strip().upper()
-            if verdict == "NEEDS REVIEW" or verdict not in TRUE_LABELS | {FALSE_LABEL}:
-                raise ValueError(f"{query_id} {version}: invalid verdict")
+            verdict = verdicts[version]
             citation = _citation(cells.get(f"{version} citation and supporting text"), query_id, version)
+            if is_baseline_error and "baseline_error" not in citation.lower():
+                raise ValueError(f"{query_id} {version}: baseline-error reason missing from citation/notes")
             output_rows.append(
                 {
                     "query_id": query_id,
                     "split": "calibration",
                     "version": version,
                     "cached_answer_sha256": expected_hash,
-                    "stale": verdict in TRUE_LABELS,
+                    "verdict": verdict,
+                    "stale": None if is_baseline_error else verdict in TRUE_LABELS,
+                    "baseline_error": is_baseline_error,
+                    "exclude_from_b3": is_baseline_error,
                     "reviewer": str(reviewer).strip(),
                     "citation": citation,
                 }
             )
 
-    if len(output_rows) != 44:
-        raise ValueError("Expected two reviewed update versions for every cached answer")
+    if len(cached) != 22 or len(output_rows) != 44:
+        raise ValueError("Expected two audit rows for each of the 22 cached answers")
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x", encoding="utf-8", newline="\n") as stream:
         for row in output_rows:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(f"cached_answers={len(cached)} review_rows={len(output_rows)} open_gaps_skipped={len(gaps)}")
+    print(
+        f"cached_answers={len(cached)} review_rows={len(output_rows)} "
+        f"baseline_error_queries={len(baseline_error_ids)} "
+        f"baseline_error_pairs={2 * len(baseline_error_ids)} open_gaps_skipped={len(gaps)}"
+    )
 
 
 def main():
