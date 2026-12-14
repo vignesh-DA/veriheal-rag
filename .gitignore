@@ -13,3 +13,8 @@ data/processed/
 /veriheal_chunks*.zip
 plan.md
 implementation_prompt.md
+
+*.safetensors
+*.incomplete
+pytorch_model*.bin
+~$*.xlsx
