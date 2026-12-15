@@ -188,9 +188,11 @@ async def store(
     return rid
 
 
-async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, timings=None):
+async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, timings=None, telemetry=None):
     """A missing calibration lock disables semantic hits. No generator call."""
     if tau_cache is None:
+        if telemetry is not None:
+            telemetry["cache_outcome"] = "miss"
         return None
     if not math.isfinite(tau_cache) or not -1 <= tau_cache <= 1 or not question.strip():
         raise ValueError("Invalid similarity cutoff or question")
@@ -219,6 +221,8 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, ti
             )
         ).one_or_none()
         if not row or extract_features(row.query_text) != extract_features(question):
+            if telemetry is not None:
+                telemetry["cache_outcome"] = "miss"
             return None
         children = (
             await db.execute(
@@ -232,6 +236,8 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, ti
             )
         ).all()
         if not children or any(c.status != "VALID" or c.invalid_at for c in children):
+            if telemetry is not None:
+                telemetry["cache_outcome"] = "stale"
             return None
         traversal_start = time.perf_counter()
         paths = [p for p in await lineage(db, tenant, row.response_id) if p.live]
@@ -247,12 +253,16 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, ti
                 for p in paths
             )
         ):
+            if telemetry is not None:
+                telemetry["cache_outcome"] = "stale"
             return None
         await db.execute(
             update(Response)
             .where(Response.tenant_id == tenant, Response.response_id == row.response_id)
             .values(hit_count=Response.hit_count + 1, last_hit_at=func.clock_timestamp())
         )
+        if telemetry is not None:
+            telemetry["cache_outcome"] = "hit"
         return {
             "response_id": row.response_id,
             "answer": row.answer_text,
@@ -262,17 +272,19 @@ async def lookup(engine, tenant, as_of, question, query_vector, *, tau_cache, ti
         }
 
 
-async def query_cache(engine, tenant, as_of, question, encoder, *, tau_cache, timings=None):
+async def query_cache(engine, tenant, as_of, question, encoder, *, tau_cache, timings=None, telemetry=None):
     if timings is not None:
         timings.update(embed_ms=0.0, db_lookup_ms=0.0, total_ms=0.0, cte_ms=None)
     if tau_cache is None:
+        if telemetry is not None:
+            telemetry["cache_outcome"] = "miss"
         return None
     start = time.perf_counter()
     embeddings = await asyncio.to_thread(
         encoder.encode, [question], prompt_name="query", normalize_embeddings=True
     )
     encoded = time.perf_counter()
-    hit = await lookup(engine, tenant, as_of, question, embeddings[0], tau_cache=tau_cache, timings=timings)
+    hit = await lookup(engine, tenant, as_of, question, embeddings[0], tau_cache=tau_cache, timings=timings, telemetry=telemetry)
     if timings is not None:
         end = time.perf_counter()
         timings.update(embed_ms=(encoded - start) * 1000, db_lookup_ms=(end - encoded) * 1000,

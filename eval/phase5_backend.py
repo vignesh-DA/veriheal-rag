@@ -394,6 +394,7 @@ class Backend:
         row = self.query_rows[query_id]
         before = self.usage()
         timings = {}
+        telemetry = {"lazy_repair_triggered": False, "lazy_repair_succeeded": False}
         start = time.perf_counter()
         from veriheal.healing.cache_graph import query_cache
 
@@ -406,6 +407,7 @@ class Backend:
                 self.encoder,
                 tau_cache=self.thresholds["tau_cache"],
                 timings=timings,
+                telemetry=telemetry,
             )
         )
         hit = result is not None
@@ -414,12 +416,15 @@ class Backend:
                 [row["question"]], prompt_name="query", normalize_embeddings=True
             )[0]
             recovered = run_database_task(self._recover_open_gap(row["question"]))
+            telemetry["lazy_repair_triggered"] = bool(recovered)
+            telemetry["lazy_repair_succeeded"] = bool(recovered)
             if recovered:
                 self._refresh_mapping()
                 result = run_database_task(
                     query_cache(
                         self.engine, self.tenant, self.as_of, row["question"], self.encoder,
                         tau_cache=self.thresholds["tau_cache"],
+                        telemetry=telemetry,
                     )
                 )
             else:
@@ -437,6 +442,12 @@ class Backend:
                     )
                 )
         elapsed = (time.perf_counter() - start) * 1000
+        telemetry.update(
+            cache_hit=hit,
+            abstained=result is None,
+            failure_stage="generation_or_verification" if result is None and not hit else None,
+            cache_lookup_timings=timings,
+        )
         after = self.usage()
         return {
             "answer": result["answer"] if result else None,
@@ -444,6 +455,7 @@ class Backend:
             "inference_latency_ms": after["compute_ms"] - before["compute_ms"],
             "rate_limit_backoff_ms": 0.0,
             "elapsed_ms": elapsed,
+            "telemetry": telemetry,
         }
 
     def fork_for_audit(self):
