@@ -10,8 +10,100 @@ from importlib import import_module
 from pathlib import Path
 
 from veriheal.experiments import fingerprint
+from veriheal.generation import ApiCallBudgetExceeded
 
 MAX_B3_THRESHOLD = math.nextafter(1.0, math.inf)
+
+
+class ApiCallBudget:
+    """Persist and enforce a run-wide cap before each AiCredits HTTP attempt."""
+
+    def __init__(self, maximum, path):
+        if maximum < 0:
+            raise ValueError("max_api_calls must be non-negative")
+        self.maximum = maximum
+        self.path = Path(path)
+        self.calls = 0
+        if self.path.exists():
+            saved = json.loads(self.path.read_bytes())
+            if saved.get("max_api_calls") != maximum:
+                raise ValueError("API call budget differs from saved run")
+            self.calls = int(saved.get("api_calls_attempted", 0))
+            if self.calls > maximum:
+                raise ValueError("Saved API call count exceeds max_api_calls")
+        self.status = "ready"
+        self._save()
+
+    def _save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps(
+                {
+                    "max_api_calls": self.maximum,
+                    "api_calls_attempted": self.calls,
+                    "remaining_api_calls": self.maximum - self.calls,
+                    "status": self.status,
+                },
+                sort_keys=True,
+            )
+        )
+        temporary.replace(self.path)
+
+    def consume(self):
+        if self.calls >= self.maximum:
+            self.status = "limit_reached"
+            self._save()
+            raise ApiCallBudgetExceeded("VeriHealBench max API call budget reached")
+        self.calls += 1
+        self.status = "running"
+        self._save()
+
+
+def validate_inputs(workload, gold, metadata):
+    """Validate runner structure without initializing a backend or reading row contents to stdout."""
+    required_meta = {
+        "experiment", "dataset", "split", "seed", "models", "thresholds", "git_sha",
+        "hardware", "mocked",
+    }
+    if not required_meta <= metadata.keys() or metadata["split"] != "test":
+        raise ValueError("Missing run provenance or incorrect split")
+    if not isinstance(workload.get("query_ids"), list) or not workload["query_ids"]:
+        raise ValueError("Workload query_ids must be a non-empty list")
+    ids = workload["query_ids"]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Invalid query IDs")
+    if not isinstance(workload.get("requests_per_update"), int) or workload["requests_per_update"] < 1:
+        raise ValueError("requests_per_update must be a positive integer")
+    updates = workload.get("updates")
+    if not isinstance(updates, list) or not updates:
+        raise ValueError("Workload updates must be a non-empty list")
+    for update in updates:
+        if not {"version", "document", "chunks", "changed_vectors"} <= update.keys():
+            raise ValueError("Each update needs version, document, chunks and changed_vectors")
+        if not update["document"] or not update["chunks"]:
+            raise ValueError("Each update needs a document and replacement chunks")
+        if any(len(chunk.get("embedding", [])) != 1024 for chunk in update["chunks"]):
+            raise ValueError("Each replacement chunk needs a 1024-dimensional embedding")
+        version_gold = gold.get(update["version"])
+        if not isinstance(version_gold, dict) or set(version_gold) != set(ids):
+            raise ValueError("Gold must contain every workload query for every update version")
+        for label in version_gold.values():
+            if not {"accepted", "obsolete", "tag"} <= label.keys():
+                raise ValueError("Each gold record needs accepted, obsolete and tag fields")
+            if not isinstance(label["accepted"], list) or not isinstance(label["obsolete"], list):
+                raise TypeError("Gold accepted and obsolete fields must be lists")
+    thresholds = metadata.get("thresholds", {})
+    if "b3_cosine" not in thresholds or not -1 <= thresholds["b3_cosine"] <= MAX_B3_THRESHOLD:
+        raise ValueError("Missing locked B3 threshold")
+    return {
+        "conditions": len(conditions()),
+        "updates": len(updates),
+        "query_count": len(ids),
+        "requests_per_update": workload["requests_per_update"],
+        "max_api_calls": metadata.get("max_api_calls"),
+        "live_api_calls": "not executed; data-dependent",
+    }
 
 
 def cosine(a, b):
@@ -46,7 +138,7 @@ def verify_b3_lock(metadata):
         raise ValueError("B3 threshold differs from its calibration lock")
 
 
-def evaluate(workload, gold, factory, root, metadata):
+def evaluate(workload, gold, factory, root, metadata, *, max_api_calls=0):
     """factory(condition) returns a fresh backend. It never receives scorer labels.
 
     snapshot() returns ID -> {answer, embedding} for each live cached response. activate(update) changes evidence only.
@@ -58,6 +150,9 @@ def evaluate(workload, gold, factory, root, metadata):
     Gold accepted/obsolete arrays must cover reviewed output variants, including abstentions.
     """
     root = Path(root)
+    if max_api_calls < 0:
+        raise ValueError("max_api_calls must be non-negative")
+    validate_inputs(workload, gold, metadata)
     if not metadata.get("mocked") and not metadata.get("gold_review"):
         raise ValueError("Independent reviewed gold required for research runs")
     required = {
@@ -83,7 +178,12 @@ def evaluate(workload, gold, factory, root, metadata):
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("Invalid query IDs")
     root.mkdir(parents=True, exist_ok=True)
-    lock = {"metadata": metadata, "workload": fingerprint(workload), "gold": fingerprint(gold)}
+    lock = {
+        "metadata": metadata,
+        "workload": fingerprint(workload),
+        "gold": fingerprint(gold),
+        "max_api_calls": max_api_calls,
+    }
     manifest = root / "manifest.json"
     if manifest.exists():
         if json.loads(manifest.read_bytes()) != lock:
@@ -91,6 +191,7 @@ def evaluate(workload, gold, factory, root, metadata):
     else:
         with manifest.open("x") as f:
             json.dump(lock, f)
+    budget = ApiCallBudget(max_api_calls, root / "api_call_summary.json")
     rng = random.Random(metadata["seed"])
     order = sorted(ids)
     rng.shuffle(order)
@@ -133,6 +234,9 @@ def evaluate(workload, gold, factory, root, metadata):
 
             try:
                 backend = factory(condition)
+                generator = getattr(backend, "generator", None)
+                if generator is not None:
+                    generator.api_call_guard = budget.consume
                 for update, traffic in stages:
                     version = update["version"]
                     before = backend.snapshot()
@@ -218,22 +322,43 @@ def evaluate(workload, gold, factory, root, metadata):
                                 }
                             )
             except Exception as exc:
+                if isinstance(exc, ApiCallBudgetExceeded):
+                    budget.status = "limit_reached"
+                else:
+                    budget.status = "failed"
+                budget._save()
                 emit({"kind": "failure", "error": type(exc).__name__})
                 raise
         attempt.rename(completed)
         with digest.open("x") as f:
             f.write(hashlib.sha256(completed.read_bytes()).hexdigest())
+    budget.status = "complete"
+    budget._save()
+    print(json.dumps(json.loads(budget.path.read_bytes()), sort_keys=True))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for key in ("workload", "gold", "metadata", "backend", "out"):
         parser.add_argument("--" + key, required=True)
+    parser.add_argument("--max-api-calls", type=int, default=0)
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     module, adapter = args.backend.split(":")
+    workload, gold = (json.loads(Path(f).read_bytes()) for f in (args.workload, args.gold))
+    metadata = json.loads(Path(args.metadata).read_bytes())
+    if args.max_api_calls < 0:
+        parser.error("--max-api-calls must be non-negative")
+    plan = validate_inputs(workload, gold, metadata)
+    plan["max_api_calls"] = args.max_api_calls
+    print(json.dumps(plan, sort_keys=True))
+    if args.dry_run:
+        raise SystemExit(0)
     evaluate(
-        *(json.loads(Path(f).read_bytes()) for f in (args.workload, args.gold)),
+        workload,
+        gold,
         getattr(import_module(module), adapter),
         args.out,
-        json.loads(Path(args.metadata).read_bytes()),
+        metadata,
+        max_api_calls=args.max_api_calls,
     )

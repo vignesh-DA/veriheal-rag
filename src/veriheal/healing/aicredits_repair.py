@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from dotenv import dotenv_values
 
-from veriheal.generation import generate_aicredits, messages
+from veriheal.generation import ApiCallBudgetExceeded, generate_aicredits, messages
 from veriheal.ingestion.version_manager import vector
 from veriheal.verification import AtomicClaim, AtomicClaimsResponse
 
@@ -109,6 +109,7 @@ def create_aicredits_repair_generator(*, embedder=None, transport=None, ledger=N
                 api_key=api_key,
                 base_url=base_url,
                 transport=transport,
+                before_request=getattr(generate, "api_call_guard", None),
             )
             elapsed_ms = (asyncio.get_running_loop().time() - started) * 1000
             _account(usage, provider_usage, elapsed_ms)
@@ -121,6 +122,8 @@ def create_aicredits_repair_generator(*, embedder=None, transport=None, ledger=N
             if len(embedding) != 1:
                 return None
             return AtomicClaim(**claim.model_dump()), vector(embedding[0])
+        except ApiCallBudgetExceeded:
+            raise
         except Exception as exc:  # noqa: BLE001 - repair failures must become abstentions
             provider_usage = getattr(exc, "usage", {}) or {}
             elapsed_ms = (asyncio.get_running_loop().time() - started) * 1000 if "started" in locals() else 0.0

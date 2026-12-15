@@ -4,10 +4,12 @@ import json
 from copy import deepcopy
 from unittest.mock import Mock
 
+import httpx
 import pytest
 
-from eval.verihealbench import conditions, evaluate
+from eval.verihealbench import ApiCallBudget, conditions, evaluate, validate_inputs
 from eval.verihealbench_report import report
+from veriheal.generation import ApiCallBudgetExceeded, generate_aicredits
 
 
 class FixtureCache:
@@ -57,7 +59,10 @@ def test_paired_replay_and_report(tmp_path):
     run = tmp_path / "traces"
     w = {
         "query_ids": ["q"],
-        "updates": [{"version": "v2", "changed_vectors": [[1, 0]]}],
+        "updates": [{
+            "version": "v2", "document": {"id": "fixture"},
+            "chunks": [{"embedding": [0.0] * 1024}], "changed_vectors": [[1, 0]],
+        }],
         "requests_per_update": 2,
     }
     gold = {
@@ -112,7 +117,10 @@ def test_b3_only_invalidates_similar_records_and_preserves_failed_attempt(tmp_pa
 
     workload = {
         "query_ids": ["q", "stable"],
-        "updates": [{"version": "v2", "changed_vectors": [[1, 0]]}],
+        "updates": [{
+            "version": "v2", "document": {"id": "fixture"},
+            "chunks": [{"embedding": [0.0] * 1024}], "changed_vectors": [[1, 0]],
+        }],
         "requests_per_update": 3,
     }
     gold = {
@@ -150,3 +158,84 @@ def test_b3_only_invalidates_similar_records_and_preserves_failed_attempt(tmp_pa
     path.write_bytes(path.read_bytes().replace(b'"old"', b'"bad"'))
     with pytest.raises(ValueError, match="checksum"):
         evaluate(workload, gold, TwoQuestions, tmp_path, meta)
+
+
+def test_api_call_budget_is_global_persistent_and_hard_capped(tmp_path):
+    class GuardedGenerator:
+        def __init__(self):
+            self.api_call_guard = None
+
+        def __call__(self, _query):
+            self.api_call_guard()
+            return "new"
+
+    class GuardedCache(FixtureCache):
+        def __init__(self, condition):
+            super().__init__(condition)
+            self.generator = GuardedGenerator()
+
+        def ask(self, query_id):
+            hit = query_id in self.cache
+            if not hit:
+                self.cache[query_id] = self.generator(query_id)
+            return {
+                "answer": self.cache[query_id], "cache_hit": hit,
+                "inference_latency_ms": 0, "rate_limit_backoff_ms": 0,
+            }
+
+    workload = {
+        "query_ids": ["q"], "requests_per_update": 1,
+        "updates": [{
+            "version": "v2", "document": {"id": "fixture"},
+            "chunks": [{"embedding": [0.0] * 1024}], "changed_vectors": [[1, 0]],
+        }],
+    }
+    gold = {"v2": {"q": {"accepted": ["new"], "obsolete": ["old"], "tag": "fixture"}}}
+    metadata = {
+        "experiment": "fixture", "dataset": "fixture", "split": "test", "seed": 42,
+        "models": ["mock"], "thresholds": {"b3_cosine": 0.5}, "git_sha": "fixture",
+        "hardware": "fixture", "mocked": True,
+    }
+    plan = validate_inputs(workload, gold, metadata)
+    assert plan["conditions"] == 13 and plan["live_api_calls"] == "not executed; data-dependent"
+
+    with pytest.raises(RuntimeError, match="max API call budget"):
+        evaluate(workload, gold, GuardedCache, tmp_path, metadata, max_api_calls=1)
+    summary = json.loads((tmp_path / "api_call_summary.json").read_text())
+    assert summary == {
+        "api_calls_attempted": 1, "max_api_calls": 1,
+        "remaining_api_calls": 0, "status": "limit_reached",
+    }
+    assert list(tmp_path.glob("B3-*.attempt"))
+
+    with pytest.raises(ValueError, match="differs"):
+        ApiCallBudget(2, tmp_path / "api_call_summary.json")
+
+
+def test_api_budget_stops_before_json_retry_http_attempt():
+    requests = []
+    guard_calls = 0
+
+    def respond(request):
+        requests.append(request)
+        return httpx.Response(
+            400,
+            json={"error": {"code": "json_validate_failed", "message": "fixture failure"}},
+        )
+
+    def before_request():
+        nonlocal guard_calls
+        guard_calls += 1
+        if guard_calls > 1:
+            raise ApiCallBudgetExceeded("fixture cap")
+
+    with pytest.raises(ApiCallBudgetExceeded, match="fixture cap"):
+        generate_aicredits(
+            [("system", "static"), ("human", "fixture")],
+            api_key="test-key",
+            base_url="https://api.aicredits.in/v1",
+            transport=httpx.MockTransport(respond),
+            before_request=before_request,
+        )
+    assert len(requests) == 1
+    assert guard_calls == 2

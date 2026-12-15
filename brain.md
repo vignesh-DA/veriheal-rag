@@ -316,3 +316,10 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 
 - Overall empirical calibration FPR was `0.024390243902439025` (1/41). The single stale pair's score was `0.5196247791639864`; `scores.jsonl` marks it `used_for_threshold=false` and `threshold_role=descriptive_only`. Lock validation through `eval.verihealbench.verify_b3_lock` passed. No held-out test split was accessed or run.
 - Raw artifacts: `data/processed/phase5/E14_b3_null_fpr/{scores.jsonl,exclusions.jsonl,lock.json}`. No supervised F1 or balanced-accuracy threshold was fitted; the 0–3 gate remains the controlling rule for deciding whether to proceed to held-out evaluation.
+
+### VeriHealBench API budget guard (engineering, 2026-12-15)
+
+- Added `--max-api-calls` (default 0, so live generation is blocked unless explicitly capped) and `--dry-run` to `eval/verihealbench.py`. The global counter is persisted in each run's `api_call_summary.json` before each AiCredits HTTP attempt, spans conditions and audit forks, and aborts before an attempt would exceed the cap. Attempt traces retain the failed condition. No held-out workload was run and no live API call was made.
+- The production AiCredits repair callback passes the guard down to each HTTP attempt, including its one permitted strict-JSON retry. This is an engineering guard, not an evaluation result.
+- Verification: `.venv/Scripts/python.exe -m pytest -q tests/test_verihealbench.py --tb=short -p no:cacheprovider` returned 3 passed. Ruff was run on the modified runner, generation adapter, repair adapter and runner tests; see task handoff for the exact output.
+- Diagnostic-only test rerun: the AiCredits repair test failed because `tiktoken` attempted to fetch the missing `o200k_base` encoding cache and network access was unavailable; its HTTP mock was never reached. The PostgreSQL test failed before connecting because `DATABASE_URL` was unset; the test accesses it before its intended skip guard. These are local setup/test-skip issues, not evidence of an API or database logic failure. No credentials were read or used.

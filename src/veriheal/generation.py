@@ -54,6 +54,10 @@ class InvalidGeneration(RuntimeError):
         self.elapsed = elapsed
 
 
+class ApiCallBudgetExceeded(RuntimeError):
+    """Raised before an AiCredits HTTP attempt would exceed the run-wide cap."""
+
+
 ATOMIC_SYSTEM = (
     "Answer only from the supplied evidence. Return one atomic factual proposition per claim, "
     "one source_id and one continuous verbatim_quote from its raw text. For derived numbers "
@@ -127,7 +131,7 @@ def generate(prompt, estimated, state_dir, *, transport=None, atomic=False):
         return _generate(prompt, estimated, state_dir, key, http, headers, atomic)
 
 
-def generate_aicredits(prompt, *, api_key, base_url, transport=None):
+def generate_aicredits(prompt, *, api_key, base_url, transport=None, before_request=None):
     """Generate one strict atomic answer via the Phase 3 AiCredits route."""
     if base_url != "https://api.aicredits.in/v1":
         raise ValueError("Unexpected AiCredits endpoint")
@@ -146,6 +150,8 @@ def generate_aicredits(prompt, *, api_key, base_url, transport=None):
         attempts_usage = []
         last_headers = {}
         for attempt in range(2):
+            if before_request is not None:
+                before_request()
             started = time.perf_counter()
             try:
                 raw = client.chat.completions.with_raw_response.parse(
