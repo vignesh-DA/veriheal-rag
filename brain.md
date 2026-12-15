@@ -394,3 +394,9 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 - Added `scripts/seed_phase5_v1.py`, which validates only the workload's 2017 base document/chunks, assigns stable UUIDv5 IDs, and idempotently inserts tenant/document/chunk/support-edge rows into an explicitly named local `veriheal_phase3_replay_<12 hex>` database. An existing mismatched tenant is rejected; no rows are overwritten or deleted.
 - The workload contains 78 base chunks and no cached responses, claims, or knowledge gaps. The seeder therefore initializes the corpus only. It does not read Phase 3 answer traces, and it does not establish the baseline cache needed for a scientifically valid held-out run. Keep live Phase 5 evaluation blocked until the baseline cache is represented in a permitted, provenance-locked workload input.
 - Verification: `ruff check --no-cache scripts/seed_phase5_v1.py tests/test_seed_phase5_v1.py` passed; `pytest -q tests/test_seed_phase5_v1.py --tb=short -p no:cacheprovider` returned 4 passed. `python -m scripts.seed_phase5_v1 --workload data/processed/phase5/test_run_646c76c/workload.json --dry-run` validated the 78-chunk payload without connecting to PostgreSQL. No live API calls or test answers/labels were accessed.
+
+### Phase 5 blind test review materials (2026-12-15)
+
+- Built a 96-query statutory crosswalk from permitted query metadata and local RBI source text. The crosswalk records 31 amended and 65 unchanged 2024 references, 96 mapped 2025 references, and 0 VERIFY_IN_REVIEW entries. Generated the blank review workbook with all judgment cells empty.
+- Verification: Ruff passed for scripts/build_test_crosswalk.py and scripts/build_test_gold_review.py; pytest -q tests/test_test_gold_tools.py -p no:cacheprovider --tb=line returned 17 passed. No test answers, labels, predictions, or live API calls were used.
+
