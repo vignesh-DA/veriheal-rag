@@ -78,6 +78,13 @@ def test_workload_builder_uses_all_versions_and_drops_test_labels(tmp_path):
     assert len(workload["base"]["chunks"]) == 1
     assert [row["version"] for row in workload["updates"]] == ["2024", "2025"]
     assert all(len(row["chunks"]) == len(row["changed_vectors"]) == 1 for row in workload["updates"])
+
+
+def test_workload_builder_accepts_traffic_request_counts(tmp_path):
+    _fixture(tmp_path)
+    for count in (50, 100):
+        workload = build_workload(tmp_path, requests_per_update=count, expected_query_count=1)
+        assert workload["requests_per_update"] == count
     assert "must-not-copy" not in json.dumps(workload)
 
 

@@ -47,6 +47,7 @@ def test_financial_features():
     assert "ACME" in features["entities"]
 
 
+@pytest.mark.skipif(not __import__("os").getenv("DATABASE_URL"), reason="requires live DATABASE_URL")
 def test_live_schema():
     engine = create_engine(Settings().database_url)
     with engine.connect() as db:
