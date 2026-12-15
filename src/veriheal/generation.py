@@ -23,6 +23,7 @@ from veriheal.verification import AtomicClaimsResponse
 
 MODEL = "openai/gpt-oss-120b"
 MAX_OUTPUT = 1200
+ATOMIC_MAX_OUTPUT = 2048
 HTTP_TIMEOUT = 60
 LOG = logging.getLogger(__name__)
 SYSTEM = (
@@ -115,7 +116,16 @@ def reserve(path, tokens, request_cap=100):
     return 0
 
 
-def generate(prompt, estimated, state_dir, *, transport=None, atomic=False):
+def generate(prompt, estimated, state_dir, *, transport=None, atomic=False, provider="groq"):
+    if provider == "aicredits" and atomic:
+        settings = dotenv_values(".env")
+        api_key = os.getenv("AICREDITS_API_KEY") or settings.get("AICREDITS_API_KEY")
+        base_url = os.getenv("AICREDITS_BASE_URL") or settings.get("AICREDITS_BASE_URL")
+        return generate_aicredits(
+            prompt, api_key=api_key, base_url=base_url, transport=transport
+        )
+    if provider != "groq":
+        raise ValueError("Unsupported generation provider")
     key = os.getenv("GROQ_API_KEY") or dotenv_values(".env").get("GROQ_API_KEY")
     if not key:
         raise RuntimeError("GROQ_API_KEY is required")
@@ -251,6 +261,7 @@ def retry_after_seconds(value):
 
 
 def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
+    output_limit = ATOMIC_MAX_OUTPUT if atomic else MAX_OUTPUT
     if atomic:
         groq_model = ChatGroq(
             model=MODEL,
@@ -258,7 +269,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
             api_key=key,
             max_retries=0,
             timeout=HTTP_TIMEOUT,
-            max_tokens=MAX_OUTPUT,
+            max_tokens=output_limit,
             http_client=http,
         )
         # ChatGroq converts zero to epsilon at construction. Keep the wire value pinned.
@@ -294,7 +305,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
         provider_limit = prior.get("requests_per_day")
         invalid_responses = 0
         for attempt in range(7):
-            while wait := reserve(path, estimated + MAX_OUTPUT, daily_request_cap(provider_limit)):
+            while wait := reserve(path, estimated + output_limit, daily_request_cap(provider_limit)):
                 pause(wait, "local minute budget")
             try:
                 headers.clear()
@@ -325,6 +336,9 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
                 details = body.get("error", body)
                 if not isinstance(details, dict) or details.get("code") != "json_validate_failed":
                     raise
+                if atomic:
+                    LOG.warning("Groq rejected generated JSON; deferring after one attempt")
+                    raise InvalidGeneration("json_validate_failed") from error
                 invalid_responses += 1
                 LOG.warning("Groq rejected generated JSON (%d/3)", invalid_responses)
                 if invalid_responses >= 3 or attempt == 6:
@@ -356,7 +370,7 @@ def _generate(prompt, estimated, state_dir, key, http, headers, atomic):
                     )
                 )
                 tmp.replace(limits_path)
-            if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + MAX_OUTPUT:
+            if int(headers.get("x-ratelimit-remaining-tokens", 8000)) < estimated + output_limit:
                 pause(60, "provider minute token budget")
             if response["parsing_error"] or response["parsed"] is None:
                 raise ValueError("Invalid strict JSON response") from response["parsing_error"]

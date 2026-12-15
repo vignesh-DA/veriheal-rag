@@ -1,0 +1,74 @@
+[
+  {
+    "stage": "naive",
+    "queries": 258,
+    "schema_failures": 2,
+    "schema_failure_ids": [
+      "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement__Audit Rights",
+      "NEONSYSTEMSINC_03_01_1999-EX-10.5-DISTRIBUTOR AGREEMENT_New__Document Name"
+    ],
+    "schema_failure_rate": 0.007751937984496124,
+    "decision_accuracy": 0.627906976744186,
+    "coverage": 0.7015503875968992,
+    "unsupported_pct": 19.3717277486911,
+    "citation_precision": 0.3507853403141361,
+    "abstention_f1": 0.5,
+    "math_accuracy": 0.08333333333333333,
+    "p95_ms": 24387.18157500011,
+    "p95_inference_latency_ms": 23072.94795000007
+  },
+  {
+    "stage": "hybrid",
+    "queries": 258,
+    "schema_failures": 2,
+    "schema_failure_ids": [
+      "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement__Parties",
+      "financebench_id_05718"
+    ],
+    "schema_failure_rate": 0.007751937984496124,
+    "decision_accuracy": 0.6627906976744186,
+    "coverage": 0.6124031007751938,
+    "unsupported_pct": 17.71771771771772,
+    "citation_precision": 0.37537537537537535,
+    "abstention_f1": 0.5971563981042654,
+    "math_accuracy": 0.0,
+    "p95_ms": 77329.52372499995,
+    "p95_inference_latency_ms": 28566.93025000004
+  },
+  {
+    "stage": "gate",
+    "queries": 258,
+    "schema_failures": 2,
+    "schema_failure_ids": [
+      "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement__Parties",
+      "financebench_id_05718"
+    ],
+    "schema_failure_rate": 0.007751937984496124,
+    "decision_accuracy": 0.5658914728682171,
+    "coverage": 0.32170542635658916,
+    "unsupported_pct": 20.0,
+    "citation_precision": 0.41714285714285715,
+    "abstention_f1": 0.6153846153846154,
+    "math_accuracy": 0.0,
+    "p95_ms": 71159.54297500139,
+    "p95_inference_latency_ms": 21028.720024999755
+  },
+  {
+    "stage": "verified",
+    "queries": 258,
+    "schema_failures": 2,
+    "schema_failure_ids": [
+      "DovaPharmaceuticalsInc_20181108_10-Q_EX-10.2_11414857_EX-10.2_Promotion Agreement__Parties",
+      "financebench_id_05718"
+    ],
+    "schema_failure_rate": 0.007751937984496124,
+    "decision_accuracy": 0.49224806201550386,
+    "coverage": 0.13178294573643412,
+    "unsupported_pct": 3.389830508474576,
+    "citation_precision": 0.5254237288135594,
+    "abstention_f1": 0.6149253731343284,
+    "math_accuracy": null,
+    "p95_ms": 71843.22842500206,
+    "p95_inference_latency_ms": 21028.720024999755
+  }
+]

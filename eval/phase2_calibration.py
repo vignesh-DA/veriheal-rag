@@ -71,6 +71,17 @@ def operating_point(rows, field):
     return max(values + [math.nextafter(values[-1], math.inf)], key=quality)
 
 
+def retrieval_config(rows, winner):
+    return {
+        "queries": fingerprint(rows),
+        "winner": winner,
+        "rerank": RERANK,
+        "query_prompt": "query",
+        "rrf": 60,
+        "depth": 40,
+    }
+
+
 def retrieve(split):
     from sentence_transformers import CrossEncoder, SentenceTransformer
 
@@ -78,14 +89,7 @@ def retrieve(split):
     winner = json.loads((DATA / "embedding.json").read_text())["winner"]
     trace = Checkpoint(
         OUT / f"{split}_retrieval.jsonl",
-        {
-            "queries": fingerprint(rows),
-            "winner": winner,
-            "rerank": RERANK,
-            "query_prompt": "query",
-            "rrf": 60,
-            "depth": 40,
-        },
+        retrieval_config(rows, winner),
     )
     pending = [q for q in rows if q["query_id"] not in trace.done]
     if pending:

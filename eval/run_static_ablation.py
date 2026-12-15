@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import logging
 import subprocess
 import time
 from pathlib import Path
@@ -163,13 +164,20 @@ def run():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser()
     parser.add_argument("--stage", choices=["naive", "all"], required=True)
+    parser.add_argument("--allow-schema-failures", action="store_true")
     args = parser.parse_args()
     if args.stage == "all":
         from eval.phase2_ablation import run as ablation
 
-        ablation()
+        try:
+            ablation(allow_schema_failures=args.allow_schema_failures)
+        except DailyLimit as exc:
+            logging.getLogger(__name__).warning("Groq daily quota reached: %s", exc)
+            raise SystemExit(75) from None
         from eval.phase2_calibration import OUT, milestone
 
         for stage in ("naive", "hybrid", "gate", "verified"):
