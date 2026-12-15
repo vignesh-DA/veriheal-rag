@@ -323,3 +323,9 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 - The production AiCredits repair callback passes the guard down to each HTTP attempt, including its one permitted strict-JSON retry. This is an engineering guard, not an evaluation result.
 - Verification: `.venv/Scripts/python.exe -m pytest -q tests/test_verihealbench.py --tb=short -p no:cacheprovider` returned 3 passed. Ruff was run on the modified runner, generation adapter, repair adapter and runner tests; see task handoff for the exact output.
 - Diagnostic-only test rerun: the AiCredits repair test failed because `tiktoken` attempted to fetch the missing `o200k_base` encoding cache and network access was unavailable; its HTTP mock was never reached. The PostgreSQL test failed before connecting because `DATABASE_URL` was unset; the test accesses it before its intended skip guard. These are local setup/test-skip issues, not evidence of an API or database logic failure. No credentials were read or used.
+
+### Phase 5 local test readiness (2026-12-15)
+
+- `tiktoken` `o200k_base` is not cached at the active cache path. The exact default file path is `%TEMP%\data-gym-cache\fb374d419588a4632f3f557e76b4b70aebbca790`; set `TIKTOKEN_CACHE_DIR` to the containing cache directory. `DATA_GYM_CACHE_DIR` is the legacy alternative. No file was downloaded. The mocked AiCredits repair unit test now stubs only token counting so the HTTP transport test runs offline.
+- The PostgreSQL test now skips cleanly if `DATABASE_URL` is absent. On this host it is absent, localhost:5432 refused TCP connections, and service-manager access was denied; migrations and database readiness therefore remain unverified. Targeted test result: 1 passed, 1 skipped; Ruff passed.
+- No threshold/calibration artifacts were changed. No live AiCredits calls or held-out evaluation were performed.

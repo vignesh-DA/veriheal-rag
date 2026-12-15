@@ -193,6 +193,11 @@ def test_blind_review_converter_rejects_incomplete_or_mismatched_rows(tmp_path, 
 
 
 def test_aicredits_repair_callback_uses_mock_transport_and_local_embedding(monkeypatch, tmp_path):
+    class OfflineEncoding:
+        def encode_ordinary(self, text):
+            return text.split()
+
+    monkeypatch.setattr("tiktoken.get_encoding", lambda _name: OfflineEncoding())
     monkeypatch.setenv("AICREDITS_API_KEY", "test-key")
     monkeypatch.setenv("AICREDITS_BASE_URL", "https://api.aicredits.in/v1")
     claim = {
@@ -289,7 +294,10 @@ def test_postgres_backend_factory_isolates_tenant_and_implements_contract(monkey
 
     from veriheal.db.runtime import run_database_task
 
-    url = make_url(os.environ["DATABASE_URL"])
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        pytest.skip("Requires dedicated local veriheal_phase3a_test via DATABASE_URL")
+    url = make_url(database_url)
     if url.database != "veriheal_phase3a_test" or url.host not in ("localhost", "127.0.0.1"):
         pytest.skip("Requires dedicated local veriheal_phase3a_test")
     engine = create_async_engine(url, poolclass=NullPool)
