@@ -1,0 +1,17 @@
+{
+  "dataset_sha256": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "experiment_id": "E10",
+  "git_sha": "7d44ba475ecf88e8e739e0998da2893cf63bed96",
+  "model_id": "Qwen/Qwen3-Embedding-0.6B",
+  "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "objective": "Maximum recall at zero observed false positives",
+  "provenance_complete": true,
+  "schema": "veriheal-threshold-lock-v1",
+  "seed": 42,
+  "source_artifact": "data/processed/phase3/cache_lock.json",
+  "source_artifact_sha256": "b4f14c75eb50fed82773997074726c86e9b81705bf06211ea3f70db31a7a93b4",
+  "split": "calibration",
+  "threshold": "tau_cache",
+  "trace_sha256": "9e57a2214e375f42e6049458e7c799500fe3227ceff3c7ee24f8320c80594096",
+  "value": 0.6469484567642212
+}

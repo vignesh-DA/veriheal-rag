@@ -1,0 +1,13 @@
+{
+  "phase2_source_artifact_sha256": "996744d7104a4ca440d1b26ab2852a12b39a3c804973c12bd4c19cb2255f1453",
+  "phase2_threshold_source_present_in_feature_worktree": false,
+  "schema": "veriheal-threshold-lock-manifest-v1",
+  "status": "frozen",
+  "threshold_files": {
+    "b3_cosine.json": "2e544a672e4ed84a65f22e59617c965c3b9dbec444935c582e5c60ee83f4f5c9",
+    "tau_cache.json": "551ad4f5c63cae025aabdd1447c27041550f74af7ad50233ba8a43e20e10034d",
+    "tau_contradict.json": "9d8e7268cdf9f915d4b248ac68f2e86eec0d503aaca77dffa2e60518dec621a9",
+    "tau_nli.json": "31a6e830725dba40a947869283a29e6c6fd790fb56c680e5e5bcc62de7aa66ff",
+    "tau_rerank.json": "8796c757c2d7df15dff509ae49e1d12e9f31998a0ca77293b842dbc490fe6eb9"
+  }
+}

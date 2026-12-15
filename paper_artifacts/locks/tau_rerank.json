@@ -1,0 +1,20 @@
+{
+  "dataset_sha256": null,
+  "experiment_id": null,
+  "missing_provenance": [
+    "experiment_id",
+    "dataset_sha256",
+    "seed"
+  ],
+  "model_id": "BAAI/bge-reranker-v2-m3",
+  "model_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "objective": "balanced accuracy; highest threshold on ties",
+  "provenance_complete": false,
+  "schema": "veriheal-threshold-lock-v1",
+  "seed": null,
+  "source_artifact": "data/processed/phase2/thresholds.json",
+  "source_artifact_sha256": "996744d7104a4ca440d1b26ab2852a12b39a3c804973c12bd4c19cb2255f1453",
+  "split": "calibration",
+  "threshold": "tau_rerank",
+  "value": -2.146930694580078
+}

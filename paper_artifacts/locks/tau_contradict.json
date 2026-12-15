@@ -1,0 +1,17 @@
+{
+  "dataset_sha256": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "experiment_id": "E12",
+  "git_sha": "6912e1cb9a3ac443e277c7677aca23d4d3a6dc66",
+  "model_id": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+  "model_revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+  "objective": "balanced accuracy, highest threshold on ties, contradiction argmax",
+  "provenance_complete": true,
+  "schema": "veriheal-threshold-lock-v1",
+  "seed": 42,
+  "source_artifact": "data/processed/phase4/E12/lock.json",
+  "source_artifact_sha256": "e5ee3637ad1901b14a00c8b7bb4eef8135f45863ca8a7c6b707c80290968e6d5",
+  "split": "calibration",
+  "threshold": "tau_contradict",
+  "trace_sha256": "b421f71acf44d3a418f036b87b7a01762252ca080c1d18b653de9ae27d10883c",
+  "value": 0.83837890625
+}

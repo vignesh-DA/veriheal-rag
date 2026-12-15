@@ -1,0 +1,21 @@
+{
+  "calibration_objective": "one_class_null_fpr",
+  "dataset_sha256": "c4e0d6da3e22ea1ca8d1df6d8f17674772e60a6cfe1d024c1802693b0504150a",
+  "experiment_id": "E14",
+  "git_sha": "af13e6ccc4c711a7190998c2a1f134c432530778",
+  "model_id": "Qwen/Qwen3-Embedding-0.6B",
+  "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "objective": "finite-sample null-FPR quantile from STABLE scores; tie-safe >= comparator",
+  "provenance_complete": true,
+  "review_sha256": "b79b36f2b8bbafe93cc9a667536d48dabcaaa76b15cc2c896f907d2979525c75",
+  "schema": "veriheal-threshold-lock-v1",
+  "seed": 42,
+  "snapshots_sha256": "2fe669013933b3188dcb3c0d9823418339d7cdcb099835e038169cc432d78b92",
+  "source_artifact": "data/processed/phase5/E14_b3_null_fpr/lock.json",
+  "source_artifact_sha256": "d87ab1299e0f32d2bc228b375bf42832bcf0e04fdce59b63cd1a6921ba602be4",
+  "split": "calibration",
+  "target_fpr": 0.05,
+  "threshold": "b3_cosine",
+  "trace_sha256": "578ae351d4c845ab703f26a3c729228f28d825a5e442ca0d280e6a1104e2db99",
+  "value": 0.5969185460672756
+}
