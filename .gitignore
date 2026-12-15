@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .cache/
+.tiktoken_cache/
 data/upstream/
 data/questions.jsonl
 data/document_information.jsonl
