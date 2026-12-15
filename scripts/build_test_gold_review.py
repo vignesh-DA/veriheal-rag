@@ -110,7 +110,14 @@ def build_review_workbook(queries_path, crosswalk_path, output_path, *, expected
     # Access only the query metadata fields; comparison and label fields are not used.
     queries = []
     for row in _jsonl(queries_path):
-        queries.append({key: row[key] for key in ("query_id", "question", "section", "v1_page")})
+        queries.append(
+            {
+                "query_id": row["query_id"],
+                "question": row["question"],
+                "section": row["section"],
+                "v1_page": row.get("v1_page", row.get("page", "N/A")),
+            }
+        )
     query_ids = [row["query_id"] for row in queries]
     if len(query_ids) != expected_count or len(set(query_ids)) != expected_count:
         raise ValueError(f"Expected {expected_count} unique RBI test queries")

@@ -70,6 +70,25 @@ def test_workbook_builder_creates_blank_review_fields_and_uses_crosswalk_only(tm
     assert len(query_rows) == 2
 
 
+@pytest.mark.parametrize(("page_key", "page_value", "expected"), [
+    ("v1_page", 4, "Para Para 7(1), p. 4"),
+    ("page", 5, "Para Para 7(1), p. 5"),
+    (None, None, "Para Para 7(1), p. N/A"),
+])
+def test_builder_supports_page_fallbacks(tmp_path, page_key, page_value, expected):
+    queries, crosswalk, query_rows = _inputs(tmp_path, count=1)
+    row = query_rows[0]
+    row.pop("v1_page")
+    if page_key:
+        row[page_key] = page_value
+    _jsonl(queries, [row])
+    output = tmp_path / "fallback.xlsx"
+    build_review_workbook(queries, crosswalk, output, expected_count=1)
+    with zipfile.ZipFile(output) as archive:
+        xml = archive.read("xl/worksheets/sheet1.xml").decode()
+    assert expected in xml
+
+
 @pytest.mark.parametrize("bad_crosswalk", [
     [{"query_id": "fixture-0", "v2_reference": "v2", "v3_reference": "v3"}],
     [
