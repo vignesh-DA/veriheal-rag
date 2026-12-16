@@ -1,0 +1,33 @@
+@layer theme, base, xyflow, components, utilities;
+@import "tailwindcss" source(none);
+@import "@xyflow/react/dist/style.css" layer(xyflow);
+
+:root { color-scheme: light; font-family: Inter, "Segoe UI", sans-serif; color: #192e31; background: white; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, nav, .heading { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+header { padding: 1rem clamp(1rem, 5vw, 5rem); border-bottom: 1px solid #dce5e5; }
+header strong { font-size: 1.4rem; letter-spacing: -.045em; color: #00665d; }
+header button { margin-left: auto; }
+main { max-width: 1440px; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 4rem); }
+nav { border-bottom: 1px solid #dae2e1; margin-bottom: 2rem; gap: .4rem; }
+nav button { border: 0; border-radius: 0; border-bottom: 3px solid transparent; }
+nav button[aria-pressed=true] { border-color: #007467; color: #00665d; background: #eff8f6; }
+button, select, input::file-selector-button { border: 1px solid #bfcfcd; background: white; color: inherit; border-radius: .4rem; padding: .5rem .75rem; cursor: pointer; }
+button:hover, input::file-selector-button:hover { background: #eff8f6; }
+:focus-visible { outline: 3px solid #2776aa; outline-offset: 2px; }
+.heading { justify-content: space-between; margin-bottom: 1.25rem; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.045em; font-weight: 650; }
+h2 { font-size: 1.25rem; font-weight: 650; }
+.meta, small { color: #506668; font-size: .82rem; overflow-wrap: anywhere; }
+p, blockquote { margin: .75rem 0; line-height: 1.55; }
+.columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.25rem; align-items: start; }
+article, section { padding: clamp(1rem, 2vw, 2rem); border: 1px solid #d6e1df; border-radius: .9rem; min-width: 0; }
+.graph { height: 300px; background: #f8fbfa; border: 1px solid #dce5e3; border-radius: .5rem; overflow: hidden; }
+.active-node { outline: 2px solid #007467; }
+blockquote { border-left: 3px solid #16877b; padding: .75rem 1rem; background: #f1f8f6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow: auto; }
+label { display: grid; gap: .4rem; font-size: .9rem; }
+input, select, canvas { max-width: 100%; }
+a { color: #00665d; text-decoration: underline; }
+.viewer canvas { height: auto; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } header button { margin-left: 0; } }

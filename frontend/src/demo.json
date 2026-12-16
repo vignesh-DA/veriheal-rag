@@ -1,0 +1,456 @@
+[
+  {
+    "id": "financebench_id_02987",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "The FY2019 fixed asset turnover ratio for Activision Blizzard is 9.19 (FY2019 revenue $2,458 million divided by average PP&E of $267.5 million).",
+        "sources": [
+          "d2fa5a29-7888-54ef-8db2-d1138319340e",
+          "f4d0560e-707f-583c-b9d7-1d4f4aaa5075"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "f4d0560e-707f-583c-b9d7-1d4f4aaa5075",
+        "text": "ACTIVISION BLIZZARD, INC. AND SUBSIDIARIES CONSOLIDATED BALANCE SHEETS (Amounts in millions, except share data)\n| - |\n 2018 = 6,106. Software development, At December 31, 2019 = 54. Software development, At December 31, 2018 = 65. Property and equipment, net, At December 31, 2019 = 253. Property and equipment, net, At December 31, 2018 = 282. Deferred income taxes, net, At December 31, 2019 = 1,293. Deferred income taxes, net, At December 31, 2018 = 458. Other assets, At December 31, 2019 = 658. Other assets, At December 31, 2018 = 482. Intangible assets, net, At December 31, 2019 = 531. Intangible assets, net, At December 31, 2018 = 735. Goodwill, At December 31, 2019 = 9,764. Goodwill, At December 31, 2018 = 9,762. Total assets, At December 31, 2019 = $ 19,845. Total assets, At December 31, 2018 = $ 17,890. Liabilities and Shareholders' Equity, At December 31, 2019 = . Liabilities and Shareholders' Equity, At December 31, 2018 = .",
+        "pages": [
+          69
+        ],
+        "doc": "ACTIVISIONBLIZZARD_2019_10K",
+        "sha256": "017f1bbc1e37f2945a41fa2b5cf39d822e1e9d435a2c2b9c6b1cc76cd114a2df"
+      },
+      {
+        "id": "d2fa5a29-7888-54ef-8db2-d1138319340e",
+        "text": "Operating Segment Results\n| - |\n 2019.Blizzard = Blizzard. , For the Year Ended December 31, 2019.King = King. , For the Year Ended December 31, 2019.Total = Total. , Increase / (decrease) 2019 v 2018.Activision = . , Increase / (decrease) 2019 v 2018.Blizzard = . , Increase / (decrease) 2019 v 2018.King = . , Increase / (decrease) 2019 v 2018.Total = . Segment Revenues, For the Year Ended December 31, 2019.Activision = . Segment Revenues, For the Year Ended December 31, 2019.Blizzard = . Segment Revenues, For the Year Ended December 31, 2019.King = . Segment Revenues, For the Year Ended December 31, 2019.Total = . Segment Revenues, Increase / (decrease) 2019 v 2018.Activision = . Segment Revenues, Increase / (decrease) 2019 v 2018.Blizzard = . Segment Revenues, Increase / (decrease) 2019 v 2018.King = . Segment Revenues, Increase / (decrease) 2019 v 2018.Total = . Net revenues from external customers, For the Year Ended December 31, 2019.Activision = $ 2,458. Net revenues from external customers, For the Year Ended December 31,",
+        "pages": [
+          40
+        ],
+        "doc": "ACTIVISIONBLIZZARD_2019_10K",
+        "sha256": "017f1bbc1e37f2945a41fa2b5cf39d822e1e9d435a2c2b9c6b1cc76cd114a2df"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_01148",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Amcor primarily operates in the packaging industry, developing and producing responsible packaging for food, beverage, pharmaceutical, medical, home and personal\u2011care products.",
+        "sources": [
+          "31537a4c-480e-5c8f-a7cd-53ab77348b51",
+          "9dc7f5f8-578e-595d-8a55-495b06c3fe9d"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "31537a4c-480e-5c8f-a7cd-53ab77348b51",
+        "text": "Overview\nAmcor is a global leader in developing and producing responsible packaging for food, beverage, pharmaceutical, medical, home and personalcare, and other products. We work with leading companies around the world to protect their products and the people who rely on them, differentiate brands, and improve supply chains through a range of flexible and rigid packaging, specialty cartons, closures, and services. We are focused on making packaging that is increasingly light-weighted, recyclable and reusable, and made using an increasing amount of recycled content. During fiscal year 2023, Amcor generated $14.7 billion in sales from operations that spanned 218 locations in over 40 countries.",
+        "pages": [
+          30
+        ],
+        "doc": "AMCOR_2023_10K",
+        "sha256": "84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332"
+      },
+      {
+        "id": "9dc7f5f8-578e-595d-8a55-495b06c3fe9d",
+        "text": "The Company\nAmcor plc (ARBN 630 385 278) is a public limited company incorporated under the Laws of the Bailiwick of Jersey. Our history dates back more than 150 years, with origins in both Australia and the USA. Today, we are a global leader in developing and producing responsible packaging for food, beverage, pharmaceutical, medical, home and personal-care, and other products. Our innovation excellence and global packaging expertise enables us to solve packaging challenges around the world every day, producing packaging that is more functional, appealing, and cost effective for our customers and their consumers and importantly, more sustainable for the environment.",
+        "pages": [
+          5
+        ],
+        "doc": "AMCOR_2023_10K",
+        "sha256": "84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_00684",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Amcor's gross margin declined from approximately 21.2% in FY2021 (gross profit $2,732 million on net sales $12,861 million) to 19.4% in FY2022 (gross profit $2,820 million on net sales $14,544 million) and further to about 18.5% in FY2023 (gross profit $2,725 million on net sales $14,694 million), indicating a deteriorating gross margin profile as of FY2023.",
+        "sources": [
+          "317714be-f3dd-5fb5-964b-bea891f00795"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "317714be-f3dd-5fb5-964b-bea891f00795",
+        "text": "Amcor plc and Subsidiaries Consolidated Statements of Income ($ in millions, except per share data)\n| - |\n| Net sales, 2023 = $ 14,694. Net sales, 2022 = $ 14,544. Net sales, 2021 = $ 12,861. Cost of sales, 2023 = (11,969). Cost of sales, 2022 = (11,724). Cost of sales, 2021 = (10,129). Gross profit, 2023 = 2,725. Gross profit, 2022 = 2,820. Gross profit, 2021 = 2,732. Selling, general, and administrative expenses, 2023 = (1,246). Selling, general, and administrative expenses, 2022 = (1,284). Selling, general, and administrative expenses, 2021 = (1,292). Research and development expenses, 2023 = (101). Research and development expenses, 2022 = (96). Research and development expenses, 2021 = (100). Restructuring, impairment, and other related activities, net, 2023 = 104. Restructuring, impairment, and other related activities, net, 2022 = (234). Restructuring, impairment, and",
+        "pages": [
+          50
+        ],
+        "doc": "AMCOR_2023_10K",
+        "sha256": "84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_01936",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "As of the end of Q2 FY2023 (June\u202f30\u202f2023), Amcor\u2019s restructuring liability consists of accrued employee costs, fixed\u2011asset\u2011related costs and other costs, which are recorded on the consolidated balance sheet under other current liabilities and other non\u2011current liabilities and are expected to be paid primarily within the next twelve months.",
+        "sources": [
+          "1fcd030d-4442-5729-b61d-57c7f05a2fc7"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "1fcd030d-4442-5729-b61d-57c7f05a2fc7",
+        "text": "Consolidated Amcor Restructuring Plans\n| - |\n 2023, Employee Costs = $ 126. Liability balance at June 30, 2023, Fixed Asset Related Costs = $ 3. Liability balance at June 30, 2023, Other Costs = $ 21. Liability balance at June 30, 2023, Total Restructuring Costs = $ 150 |\n\nThe Company expects the majority of the liability for employee, fixed assets related, and other costs as of June 30, 2023, to be paid within the next twelve months. The accruals related to restructuring activities have been recorded on the consolidated balance sheets under other current liabilities and other non-current liabilities.",
+        "pages": [
+          69
+        ],
+        "doc": "AMCOR_2023_10K",
+        "sha256": "84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_05718",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "American Water Works paid $0.389 billion in cash dividends in fiscal year 2020.",
+        "sources": [
+          "62c53cd5-0a9a-5cd4-8c87-b1bcda0beb53",
+          "83e2da83-98f7-530e-be5b-18d0862e3d00"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "62c53cd5-0a9a-5cd4-8c87-b1bcda0beb53",
+        "text": "American Water Works Company, Inc. and Subsidiary Companies Consolidated Statements of Cash Flows\n| - |\n 31,.2018 = (22). Dividends paid, For the Years Ended December 31,.2020 = (389). Dividends paid, For the Years Ended December 31,. = . Dividends paid, For the Years Ended December 31,.2019 = (353). Dividends paid, For the Years Ended December 31,.2018 = (319). Anti-dilutive share repurchases, For the Years Ended December 31,.2020 = -. Anti-dilutive share repurchases, For the Years Ended December 31,. = . Anti-dilutive share repurchases, For the Years Ended December 31,.2019 = (36). Anti-dilutive share repurchases, For the Years Ended December 31,.2018 = (45). Net cash provided by financing activities, For the Years Ended December 31,.2020 = 1,120. Net cash provided by financing activities, For the Years Ended December 31,. = . Net cash provided by financing activities, For the Years Ended December 31,.2019 = 494. Net cash provided by financing activities, For the",
+        "pages": [
+          86
+        ],
+        "doc": "AMERICANWATERWORKS_2020_10K",
+        "sha256": "6b43f1ed70b67c06483d28f8054270d597bce8507f298af2b1b6d9356d728602"
+      },
+      {
+        "id": "83e2da83-98f7-530e-be5b-18d0862e3d00",
+        "text": "American Water Works Company, Inc. and Subsidiary Companies Consolidated Statements of Cash Flows\n| - |\n Dividends paid, For the Years Ended December 31,.2020 = (389). Dividends paid, For the Years Ended December 31,.2019 = (353). Anti-dilutive share repurchases, For the Years Ended December 31,.2021 = -. Anti-dilutive share repurchases, For the Years Ended December 31,.2020 = -. Anti-dilutive share repurchases, For the Years Ended December 31,.2019 = (36). Net cash (used in) provided by financing activities, For the Years Ended December 31,.2021 = (345). Net cash (used in) provided by financing activities, For the Years Ended December 31,.2020 = 1,120. Net cash (used in) provided by financing activities, For the Years Ended December 31,.2019 = 494. Net (decrease) increase in cash, cash equivalents and restricted funds, For the Years Ended December 31,.2021 = (440). Net (decrease) increase in cash, cash equivalents and restricted funds, For the Years Ended December 31,.2020 =",
+        "pages": [
+          88
+        ],
+        "doc": "AMERICANWATERWORKS_2021_10K",
+        "sha256": "701528ae6d14a77229468a829ee18f01ed439d5be012d0a915d2683335051029"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_04254",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "American Water Works's FY2021 unadjusted EBITDA (operating income plus depreciation and amortization) is $1,832 million.",
+        "sources": [
+          "29937064-3594-5fa1-b843-dac3a2c7c6f9",
+          "4115c839-2175-579f-8195-b6d68cb734f6"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "4115c839-2175-579f-8195-b6d68cb734f6",
+        "text": "American Water Works Company, Inc. and Subsidiary Companies Consolidated Statements of Cash Flows\n| - |\n| CASH FLOWS FROM OPERATING ACTIVITIES, For the Years Ended December 31,.2021 = . CASH FLOWS FROM OPERATING ACTIVITIES, For the Years Ended December 31,.2020 = . CASH FLOWS FROM OPERATING ACTIVITIES, For the Years Ended December 31,.2019 = . Net income, For the Years Ended December 31,.2021 = $ 1,263. Net income, For the Years Ended December 31,.2020 = $ 709. Net income, For the Years Ended December 31,.2019 = $ 621. Adjustments to reconcile to net cash flows provided by operating activities:, For the Years Ended December 31,.2021 = . Adjustments to reconcile to net cash flows provided by operating activities:, For the Years Ended December 31,.2020 = . Adjustments to reconcile to net cash flows provided by operating activities:, For the Years Ended December 31,.2019 = . Depreciation and amortization, For the Years Ended December 31,.2021 = 636. Depreciation and amortization, For the Years Ended December 31,.2020 = 604. Depreciation and amortization, For the Years Ended December 31,.2019 =",
+        "pages": [
+          88
+        ],
+        "doc": "AMERICANWATERWORKS_2021_10K",
+        "sha256": "701528ae6d14a77229468a829ee18f01ed439d5be012d0a915d2683335051029"
+      },
+      {
+        "id": "29937064-3594-5fa1-b843-dac3a2c7c6f9",
+        "text": "American Water Works Company, Inc. and Subsidiary Companies Consolidated Statements of Operations\n| - |\n taxes, For the Years Ended December 31,.2020 = 303. General taxes, For the Years Ended December 31,.2019 = 280. Other, For the Years Ended December 31,.2021 = -. Other, For the Years Ended December 31,.2020 = -. Other, For the Years Ended December 31,.2019 = (10). Total operating expenses, net, For the Years Ended December 31,.2021 = 2,734. Total operating expenses, net, For the Years Ended December 31,.2020 = 2,529. Total operating expenses, net, For the Years Ended December 31,.2019 = 2,396. Operating income, For the Years Ended December 31,.2021 = 1,196. Operating income, For the Years Ended December 31,.2020 = 1,248. Operating income, For the Years Ended December 31,.2019 = 1,214. Other income (expense):, For the Years Ended December 31,.2021 = . Other income (expense):, For the Years Ended December 31,.2020 = . Other income (expense):, For the Years Ended December",
+        "pages": [
+          86
+        ],
+        "doc": "AMERICANWATERWORKS_2021_10K",
+        "sha256": "701528ae6d14a77229468a829ee18f01ed439d5be012d0a915d2683335051029"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_00460",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "The number of Best Buy stores decreased by 23 between Q2 of FY2023 (930 stores) and Q2 of FY2024 (907 stores).",
+        "sources": [
+          "d7bd7949-feb0-5534-98f7-2542817785e6"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "d7bd7949-feb0-5534-98f7-2542817785e6",
+        "text": "Domestic Segment\n| - |\n| Best Buy, Fiscal 2024.Total Stores at Beginning of Second Quarter = 908. Best Buy, Fiscal 2024.Stores Opened = -. Best Buy, Fiscal 2024.Stores Closed = (1). Best Buy, Fiscal 2024.Total Stores at End of Second Quarter = 907. Best Buy, Fiscal 2023.Total Stores at Beginning of Second Quarter = 931. Best Buy, Fiscal 2023.Stores Opened = 1. Best Buy, Fiscal 2023.Stores Closed = (2). Best Buy, Fiscal 2023.Total Stores at End of Second Quarter = 930. Outlet Centers, Fiscal 2024.Total Stores at Beginning of Second Quarter = 20. Outlet Centers, Fiscal 2024.Stores Opened = 1. Outlet Centers, Fiscal 2024.Stores Closed = (1). Outlet Centers, Fiscal 2024.Total Stores at End of Second Quarter = 20. Outlet Centers, Fiscal 2023.Total Stores at Beginning of Second Quarter = 16. Outlet Centers, Fiscal 2023.Stores Opened = 2. Outlet Centers, Fiscal 2023.Stores Closed = -. Outlet Centers, Fiscal 2023.Total Stores at End of Second Quarter = 18. Pacific Sales, Fiscal",
+        "pages": [
+          17
+        ],
+        "doc": "BESTBUY_2024Q2_10Q",
+        "sha256": "cf9efb922bdd28d726d7e1605c5fa1f263dda72e033989e3bc9ee3a3bb356c03"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_03473",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Coca\u2011Cola\u2019s FY2017 return on assets was 1.42\u202f%.",
+        "sources": [
+          "c19f3410-4450-5438-b175-50f50cf8bb35",
+          "61b6fd4c-6c8f-59b4-8fb3-9c4c86a93475"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "c19f3410-4450-5438-b175-50f50cf8bb35",
+        "text": "ITEM 6. SELECTED FINANCIAL DATA\n| - |\n| (In millions except per share data), 2017 = . (In millions except per share data), 2016 = . (In millions except per share data), 2015 = . (In millions except per share data), 2014 = . (In millions except per share data), 2013 = . SUMMARY OF OPERATIONS, 2017 = . SUMMARY OF OPERATIONS, 2016 = . SUMMARY OF OPERATIONS, 2015 = . SUMMARY OF OPERATIONS, 2014 = . SUMMARY OF OPERATIONS, 2013 = . Net operating revenues, 2017 = $ 35,410. Net operating revenues, 2016 = $ 41,863. Net operating revenues, 2015 = $ 44,294. Net operating revenues, 2014 = $ 45,998. Net operating revenues, 2013 = $ 46,854. Net income from continuing operations, 2017 = 1,182. Net income from continuing operations, 2016 = 6,550. Net income from continuing operations, 2015 = 7,366. Net income from continuing operations, 2014 = 7,124. Net income from continuing operations, 2013 = 8,626. Net income attributable to shareowners of The Coca-Cola Company, 2017 = 1,248. Net income",
+        "pages": [
+          30
+        ],
+        "doc": "COCACOLA_2017_10K",
+        "sha256": "b57c75cf20916904f31c6aa7644d6c110f019adf7c76782c7d0ede7b95c65ac1"
+      },
+      {
+        "id": "61b6fd4c-6c8f-59b4-8fb3-9c4c86a93475",
+        "text": "CONSOLIDATED BALANCE SHEETS\n| - |\n 2,781 and 2,752 shares, respectively, 2017 = (50,677). Treasury stock, at cost - 2,781 and 2,752 shares, respectively, 2016 = (47,988). EQUITY ATTRIBUTABLE TO SHAREOWNERS OF THE COCA-COLA COMPANY, 2017 = 17,072. EQUITY ATTRIBUTABLE TO SHAREOWNERS OF THE COCA-COLA COMPANY, 2016 = 23,062. EQUITY ATTRIBUTABLE TO NONCONTROLLING INTERESTS, 2017 = 1,905. EQUITY ATTRIBUTABLE TO NONCONTROLLING INTERESTS, 2016 = 158. TOTAL EQUITY, 2017 = 18,977. TOTAL EQUITY, 2016 = 23,220. TOTAL LIABILITIES AND EQUITY, 2017 = $ 87,896. TOTAL LIABILITIES AND EQUITY, 2016 = $ 87,270 |\n\nRefer to Notes to Consolidated Financial Statements.",
+        "pages": [
+          76
+        ],
+        "doc": "COCACOLA_2017_10K",
+        "sha256": "b57c75cf20916904f31c6aa7644d6c110f019adf7c76782c7d0ede7b95c65ac1"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_01346",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Corning's effective tax rate increased by 20% in FY2022 compared with FY2021.",
+        "sources": [
+          "746626a4-cd87-568e-b456-a503c8723ce3"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "746626a4-cd87-568e-b456-a503c8723ce3",
+        "text": "RESULTS OF OPERATIONS\n| - |\n = . (as a % of net sales), Year ended December 31,.2022 = 13%. (as a % of net sales), Year ended December 31,.2021 = . (as a % of net sales), % change.22 vs. 21 = 17%. Provision for income taxes, Year ended December 31,.2022 = $. Provision for income taxes, Year ended December 31,.2022 = (411) $. Provision for income taxes, Year ended December 31,.2021 = (491). Provision for income taxes, % change.22 vs. 21 = 16%. Effective tax rate, Year ended December 31,.2022 = . Effective tax rate, Year ended December 31,.2022 = 23%. Effective tax rate, Year ended December 31,.2021 = . Effective tax rate, % change.22 vs. 21 = 20%. Net income attributable to Corning Incorporated, Year ended December 31,.2022 = $. Net income attributable to Corning Incorporated, Year ended December 31,.2022 = 1,316 $. Net income attributable to Corning Incorporated, Year",
+        "pages": [
+          24
+        ],
+        "doc": "CORNING_2022_10K",
+        "sha256": "a63f102f045826b38ad21a606c33710f62932646fd7c0f1852ce411a4397a3ee"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_10136",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "The FY2022 retention ratio for General Mills is 0.54.",
+        "sources": [
+          "0f9494d4-eb72-54e2-b5f8-53b7a84965c7",
+          "2036e9e0-126a-5563-8e31-c27bf055438d"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "0f9494d4-eb72-54e2-b5f8-53b7a84965c7",
+        "text": "Consolidated Statements of Earnings\n| - |\n redeemable and noncontrolling interests, Fiscal Year.2020 = 29.6. Net earnings attributable to General Mills, Fiscal Year.2022 = $ 2,707.3. Net earnings attributable to General Mills, Fiscal Year.2021 = $ 2,339.8. Net earnings attributable to General Mills, Fiscal Year.2020 = $ 2,181.2. Earnings per share - basic, Fiscal Year.2022 = $ 4.46. Earnings per share - basic, Fiscal Year.2021 = $ 3.81. Earnings per share - basic, Fiscal Year.2020 = $ 3.59. Earnings per share - diluted, Fiscal Year.2022 = $ 4.42. Earnings per share - diluted, Fiscal Year.2021 = $ 3.78. Earnings per share - diluted, Fiscal Year.2020 = $ 3.56. Dividends per share, Fiscal Year.2022 = $ 2.04. Dividends per share, Fiscal Year.2021 = $ 2.02. Dividends per share, Fiscal Year.2020 = $ 1.96 |\n\nSee accompanying notes to consolidated financial statements.",
+        "pages": [
+          45
+        ],
+        "doc": "GENERALMILLS_2022_10K",
+        "sha256": "27f2cc507ffc056de3b679d124d51b80bd043ce7b8e867c59e2cdfe1d2ea5de3"
+      },
+      {
+        "id": "2036e9e0-126a-5563-8e31-c27bf055438d",
+        "text": "GENERAL MILLS, INC. AND SUBSIDIARIES\n| - |\n 2,181.2. Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2022.Shares = . Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2022.Amount = (1,244.5). Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2021.Shares = . Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2021.Amount = (1,246.4). Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2020.Shares = . Cash dividends declared ($2.04, $2.02, and $1.96 per share), Fiscal Year.2020.Amount = (1,195.8). Adoption of current expected credit loss accounting requirements, Fiscal Year.2022.Shares = . Adoption of current expected credit",
+        "pages": [
+          48
+        ],
+        "doc": "GENERALMILLS_2022_10K",
+        "sha256": "27f2cc507ffc056de3b679d124d51b80bd043ce7b8e867c59e2cdfe1d2ea5de3"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_00956",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Johnson & Johnson's FY2022 revenue increased only modestly from $93,775 million in 2021 to $94,943 million in 2022, and net earnings fell from $20,878 million in 2021 to $17,941 million in 2022, indicating the company did not exhibit high growth in FY2022.",
+        "sources": [
+          "99a6c68d-5433-5eb5-9616-2d8fb3508462",
+          "6b65557f-f7d1-54ac-82f8-c3e88421695b"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "99a6c68d-5433-5eb5-9616-2d8fb3508462",
+        "text": "JOHNSON & JOHNSON AND SUBSIDIARIES CONSOLIDATED STATEMENTS OF EARNINGS (Dollars and Shares in Millions Except Per Share Amounts) (Note 1)\n| - |\n| Sales to customers, 2022 = $ 94,943. Sales to customers, 2021 = 93,775. Sales to customers, 2020 = 82,584. Cost of products sold, 2022 = 31,089. Cost of products sold, 2021 = 29,855. Cost of products sold, 2020 = 28,427. Gross profit, 2022 = 63,854. Gross profit, 2021 = 63,920. Gross profit, 2020 = 54,157. Selling, marketing and administrative expenses, 2022 = 24,765. Selling, marketing and administrative expenses, 2021 = 24,659. Selling, marketing and administrative expenses, 2020 = 22,084. Research and development expense, 2022 = 14,603. Research and development expense, 2021 = 14,714. Research and development expense, 2020 = 12,159. In-process research and development (Note 5), 2022 = 783. In-process research and development (Note 5), 2021 = 900. In-process research and development (Note 5), 2020 =",
+        "pages": [
+          47
+        ],
+        "doc": "JOHNSON_JOHNSON_2022_10K",
+        "sha256": "dba7d6cc97734abd6dcbc1a6a34f82b5d228e60d0a1a32425a90404fd4d3e290"
+      },
+      {
+        "id": "6b65557f-f7d1-54ac-82f8-c3e88421695b",
+        "text": "JOHNSON & JOHNSON AND SUBSIDIARIES CONSOLIDATED STATEMENTS OF EARNINGS (Dollars and Shares in Millions Except Per Share Amounts) (Note 1)\n| - |\n (Note 8), 2021 = 1,898. Provision for taxes on income (Note 8), 2020 = 1,783. Net earnings, 2022 = $ 17,941. Net earnings, 2021 = 20,878. Net earnings, 2020 = 14,714. Net earnings per share (Notes 1 and 15), 2022 = . Net earnings per share (Notes 1 and 15), 2021 = . Net earnings per share (Notes 1 and 15), 2020 = . Basic, 2022 = $ 6.83. Basic, 2021 = 7.93. Basic, 2020 = 5.59. Diluted, 2022 = $ 6.73. Diluted, 2021 = 7.81. Diluted, 2020 = 5.51. Average shares outstanding (Notes 1 and 15), 2022 = . Average shares outstanding (Notes 1 and 15), 2021 = . Average shares outstanding (Notes 1 and 15), 2020 = . Basic, 2022 = 2,625.2. Basic, 2021 = 2,632.1. Basic, 2020 =",
+        "pages": [
+          47
+        ],
+        "doc": "JOHNSON_JOHNSON_2022_10K",
+        "sha256": "dba7d6cc97734abd6dcbc1a6a34f82b5d228e60d0a1a32425a90404fd4d3e290"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_00669",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Gross margin fell in FY2022 because cost of products sold rose slightly faster than sales, causing gross profit to decline marginally despite higher revenue.",
+        "sources": [
+          "99a6c68d-5433-5eb5-9616-2d8fb3508462"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "99a6c68d-5433-5eb5-9616-2d8fb3508462",
+        "text": "JOHNSON & JOHNSON AND SUBSIDIARIES CONSOLIDATED STATEMENTS OF EARNINGS (Dollars and Shares in Millions Except Per Share Amounts) (Note 1)\n| - |\n| Sales to customers, 2022 = $ 94,943. Sales to customers, 2021 = 93,775. Sales to customers, 2020 = 82,584. Cost of products sold, 2022 = 31,089. Cost of products sold, 2021 = 29,855. Cost of products sold, 2020 = 28,427. Gross profit, 2022 = 63,854. Gross profit, 2021 = 63,920. Gross profit, 2020 = 54,157. Selling, marketing and administrative expenses, 2022 = 24,765. Selling, marketing and administrative expenses, 2021 = 24,659. Selling, marketing and administrative expenses, 2020 = 22,084. Research and development expense, 2022 = 14,603. Research and development expense, 2021 = 14,714. Research and development expense, 2020 = 12,159. In-process research and development (Note 5), 2022 = 783. In-process research and development (Note 5), 2021 = 900. In-process research and development (Note 5), 2020 =",
+        "pages": [
+          47
+        ],
+        "doc": "JOHNSON_JOHNSON_2022_10K",
+        "sha256": "dba7d6cc97734abd6dcbc1a6a34f82b5d228e60d0a1a32425a90404fd4d3e290"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_00711",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Johnson & Johnson sold its inventory about 2.7 times in FY2022, based on an inventory turnover ratio of roughly 2.72 (Cost of products sold $31,089\u202fmillion \u00f7 average inventory $11,435\u202fmillion).",
+        "sources": [
+          "99a6c68d-5433-5eb5-9616-2d8fb3508462",
+          "4937cb55-6dc3-53ad-bad5-cba4f7b88158"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "99a6c68d-5433-5eb5-9616-2d8fb3508462",
+        "text": "JOHNSON & JOHNSON AND SUBSIDIARIES CONSOLIDATED STATEMENTS OF EARNINGS (Dollars and Shares in Millions Except Per Share Amounts) (Note 1)\n| - |\n| Sales to customers, 2022 = $ 94,943. Sales to customers, 2021 = 93,775. Sales to customers, 2020 = 82,584. Cost of products sold, 2022 = 31,089. Cost of products sold, 2021 = 29,855. Cost of products sold, 2020 = 28,427. Gross profit, 2022 = 63,854. Gross profit, 2021 = 63,920. Gross profit, 2020 = 54,157. Selling, marketing and administrative expenses, 2022 = 24,765. Selling, marketing and administrative expenses, 2021 = 24,659. Selling, marketing and administrative expenses, 2020 = 22,084. Research and development expense, 2022 = 14,603. Research and development expense, 2021 = 14,714. Research and development expense, 2020 = 12,159. In-process research and development (Note 5), 2022 = 783. In-process research and development (Note 5), 2021 = 900. In-process research and development (Note 5), 2020 =",
+        "pages": [
+          47
+        ],
+        "doc": "JOHNSON_JOHNSON_2022_10K",
+        "sha256": "dba7d6cc97734abd6dcbc1a6a34f82b5d228e60d0a1a32425a90404fd4d3e290"
+      },
+      {
+        "id": "4937cb55-6dc3-53ad-bad5-cba4f7b88158",
+        "text": "3. Inventories\nAt the end of fiscal years 2022 and 2021, inventories were comprised of:\nRaw materials and supplies, 2022 = $ 2,070. Raw materials and supplies, 2021 = 1,592. Goods in process, 2022 = 1,700. Goods in process, 2021 = 2,287. Finished goods, 2022 = 8,713. Finished goods, 2021 = 6,508. Total inventories, 2022 = $ 12,483. Total inventories, 2021 = 10,387",
+        "pages": [
+          58
+        ],
+        "doc": "JOHNSON_JOHNSON_2022_10K",
+        "sha256": "dba7d6cc97734abd6dcbc1a6a34f82b5d228e60d0a1a32425a90404fd4d3e290"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_02049",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Average total VaR decreased by $7 million for the three months ended June 30, 2023, compared with the same period in the prior year, indicating that JPM's risk decreased in Q2 2023 relative to the prior year.",
+        "sources": [
+          "a2f882b8-32e9-54af-944d-45e41a9b3d9d"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "a2f882b8-32e9-54af-944d-45e41a9b3d9d",
+        "text": "Year over year results\nAverage total VaR decreased by $7 million for the three months ended June 30, 2023, compared with the same period in the prior year predominantly driven by risk reductions impacting Credit Portfolio VaR as well as fixed income.\nThe following graph presents daily Risk Management VaR for the five trailing quarters.",
+        "pages": [
+          85
+        ],
+        "doc": "JPMORGAN_2023Q2_10Q",
+        "sha256": "eef2d9c1fdb5dc82be48166487a9e451c8544aec932a01fb06309ea7cd7122f5"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_03718",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Lockheed Martin's total net sales were $65,398 million in FY2020 and $65,984 million in FY2022.",
+        "sources": [
+          "bf0ea8e8-04e1-579b-8a69-85f57f277180"
+        ]
+      },
+      {
+        "text": "The 2\u2011year total revenue compound annual growth rate (CAGR) from FY2020 to FY2022 is approximately 0.4%.",
+        "sources": [
+          "bf0ea8e8-04e1-579b-8a69-85f57f277180"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "bf0ea8e8-04e1-579b-8a69-85f57f277180",
+        "text": "Lockheed Martin Corporation Consolidated Statements of Earnings (in millions, except per share data)\n| - |\n| Net sales, Years Ended December 31,.2022 = . Net sales, Years Ended December 31,.2021 = . Net sales, Years Ended December 31,.2020 = . Products, Years Ended December 31,.2022 = $ 55,466. Products, Years Ended December 31,.2021 = $ 56,435. Products, Years Ended December 31,.2020 = $ 54,928. Services, Years Ended December 31,.2022 = 10,518. Services, Years Ended December 31,.2021 = 10,609. Services, Years Ended December 31,.2020 = 10,470. Total net sales, Years Ended December 31,.2022 = 65,984. Total net sales, Years Ended December 31,.2021 = 67,044. Total net sales, Years Ended December 31,.2020 = 65,398. Cost of sales, Years Ended December 31,.2022 = . Cost of sales, Years Ended December 31,.2021 = . Cost of sales, Years Ended December 31,.2020 = . Products, Years Ended December 31,.2022 =",
+        "pages": [
+          63
+        ],
+        "doc": "LOCKHEEDMARTIN_2022_10K",
+        "sha256": "9a2317300d0f1e2623ba291fe9ec38fc779c1d1ad989dcfe6f862b77435c6923"
+      }
+    ]
+  },
+  {
+    "id": "financebench_id_04302",
+    "run": "ffc223867ecff880640a785db54ee65b5d2bb5a6d63f9a9290d145dffbf98e4d",
+    "claims": [
+      {
+        "text": "Nike's cost of sales as a percent of revenue was 56.2% in FY2018, 55.4% in FY2017, and 53.8% in FY2016, resulting in a three\u2011year average of 55.1%.",
+        "sources": [
+          "e7dc9168-fba8-5e78-97eb-80fbc0d0d049"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "id": "e7dc9168-fba8-5e78-97eb-80fbc0d0d049",
+        "text": "NIKE, Inc. Consolidated Statements of Income\n| - |\n| Revenues, Year Ended May 31,.2018 = $ 36,397. Revenues, Year Ended May 31,.2017 = $ 34,350. Revenues, Year Ended May 31,.2016 = $ 32,376. Cost of sales, Year Ended May 31,.2018 = 20,441. Cost of sales, Year Ended May 31,.2017 = 19,038. Cost of sales, Year Ended May 31,.2016 = 17,405. Gross profit, Year Ended May 31,.2018 = 15,956. Gross profit, Year Ended May 31,.2017 = 15,312. Gross profit, Year Ended May 31,.2016 = 14,971. Demand creation expense, Year Ended May 31,.2018 = 3,577. Demand creation expense, Year Ended May 31,.2017 = 3,341. Demand creation expense, Year Ended May 31,.2016 = 3,278. Operating overhead expense, Year Ended May 31,.2018 = 7,934. Operating overhead expense, Year Ended May 31,.2017 = 7,222. Operating overhead expense, Year Ended May 31,.2016 = 7,191. Total",
+        "pages": [
+          46
+        ],
+        "doc": "NIKE_2018_10K",
+        "sha256": "31de66f1e37cabf1785e0ffa66955bf003bf2a9dcf3f4ebe93732d063b7b6ebe"
+      }
+    ]
+  }
+]
