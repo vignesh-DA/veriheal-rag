@@ -59,7 +59,7 @@ class FixtureCache:
 def test_paired_replay_and_report(tmp_path, instrumented):
     class Instrumented(FixtureCache):
         def heal(self, update, policy, k):
-            self.last_heal_telemetry = {"candidates_retrieved": 3}
+            self.last_heal_telemetry = {"candidates_retrieved": 3, "repaired": 0, "repair_failed": 0}
             return super().heal(update, policy, k)
 
         def ask(self, q):
@@ -98,7 +98,7 @@ def test_paired_replay_and_report(tmp_path, instrumented):
         ]
         assert [r["kind"] for r in rows] == ["update", "traffic", "traffic", "audit"]
         assert rows[0].get("telemetry") == (
-            {"candidates_retrieved": 3} if instrumented and system == "VeriHeal" else None
+            {"candidates_retrieved": 3, "repaired": 0, "repair_failed": 0} if instrumented and system == "VeriHeal" else None
         )
         for row in rows[1:]:
             assert row.get("telemetry") == ({"cache_hit": row["hit"]} if instrumented else None)
@@ -111,6 +111,17 @@ def test_paired_replay_and_report(tmp_path, instrumented):
 
     with (tmp_path / "fixture_outputs" / "tables" / "t5_verihealbench_main.csv").open() as f:
         table = list(csv.DictReader(f))
+    tables = tmp_path / "fixture_outputs" / "tables"
+    with (tables / "t4_self_healing.csv").open() as f:
+        healing = list(csv.DictReader(f))
+    assert len(healing) == 9
+    assert all(r["candidates_retrieved"] == ("3" if instrumented else "N/A") for r in healing)
+    assert all(r["repair_success_rate"] == "N/A" for r in healing)
+    with (tables / "error_propagation_audit.csv").open() as f:
+        failures = list(csv.DictReader(f))
+    assert {r["outcome"] for r in failures} == {"stale"}
+    assert {r["failure_stage"] for r in failures} == {"unattributed"}
+    assert all(path.stat().st_size for path in (tmp_path / "fixture_outputs").rglob("*") if path.is_file())
     assert len(table) == 5
     assert [r["fni"] for r in table] == ["1.0", "0.0", "0.0", "0.0", "0.0"]
 

@@ -26,6 +26,8 @@ def report(run, out):
         raise ValueError("Fixture traces cannot produce paper artifacts")
     rows = []
     digests = {}
+    healing_rows = []
+    failure_rows = []
     for system, policy, k in conditions():
         path = run / f"{system}-{policy}-{k}.jsonl"
         if (
@@ -46,6 +48,33 @@ def report(run, out):
             or any(not r["reviewed"] for r in traffic + audit)
         ):
             raise ValueError("Independent adjudication required for unmatched answer variants")
+        if system == "VeriHeal":
+            summary = {"policy": policy, "k": k}
+            for field in (
+                "candidates_retrieved", "contradicted", "supported", "uncertain",
+                "repaired", "repair_failed", "invalidated_only", "reverse_retrieval_ms",
+                "nli_triage_ms", "repair_ms", "healing_ms",
+            ):
+                values = [u.get("telemetry", {}).get(field) for u in updates]
+                summary[field] = sum(values) if values and None not in values else None
+            repaired, failed = summary["repaired"], summary["repair_failed"]
+            summary["repair_success_rate"] = (
+                ratio(repaired, repaired + failed) if repaired is not None and failed is not None else None
+            )
+            healing_rows.append(summary)
+        failures = {}
+        for row in traffic + audit:
+            if row["correct"] and row["answered"]:
+                continue
+            outcome = "abstained" if not row["answered"] else (
+                "stale" if row["stale_served"] else "incorrect"
+            )
+            stage = row.get("telemetry", {}).get("failure_stage") or "unattributed"
+            key = row["kind"], outcome, stage
+            failures[key] = failures.get(key, 0) + 1
+        for (kind, outcome, stage), count in sorted(failures.items()):
+            failure_rows.append({"system": system, "policy": policy, "k": k, "kind": kind,
+                                     "outcome": outcome, "failure_stage": stage, "count": count})
         ends = {r["version"]: r["usage"] for r in traffic}
         if len(ends) != len(updates):
             raise ValueError("Missing or duplicate version")
@@ -85,12 +114,18 @@ def report(run, out):
             [r for r in rows if r["k"] is None or (r["policy"] == "hybrid" and r["k"] == 20)],
         ),
         ("t5b_repair_policies", policies),
+        ("t4_self_healing", healing_rows),
+        ("error_propagation_audit", failure_rows),
     ):
-        keys = list(group[0])
+        keys = list(group[0]) if group else [
+            "system", "policy", "k", "kind", "outcome", "failure_stage", "count"
+        ]
         with (tables / (name + ".csv")).open("x", newline="", encoding="utf8") as f:
             writer = csv.DictWriter(f, keys)
             writer.writeheader()
-            writer.writerows(group)
+            for entry in group:
+                writer.writerow({key: ("N/A" if value is None else value)
+                                 for key, value in entry.items()} if name == "t4_self_healing" else entry)
         with (tables / (name + ".md")).open("x", encoding="utf8") as f:
             f.write("| " + " | ".join(keys) + " |\n| " + " | ".join(["---"] * len(keys)) + " |\n")
             for r in group:
