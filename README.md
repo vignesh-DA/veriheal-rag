@@ -1,6 +1,16 @@
 # VeriHeal
 
-Phase 1 builds a document-grounded FinanceBench baseline. Its results are recorded in `brain.md` after the locked evaluation completes.
+VeriHeal tracks regulatory and financial answers back to versioned document passages.
+
+| Phase | Deliverable |
+|---|---|
+| 1 | FinanceBench baseline and embedding calibration |
+| 2 | Static hybrid retrieval, abstention and evidence verification |
+| 3 | RBI cache replay and provenance graph; frozen negative acceptance result |
+| 4 | Versioned publication, contradiction triage and selective repair |
+| 5 | VeriHealBench paired replay, blind review tooling and trace-based reports; held-out evaluation pending |
+
+Read the [experiment index](experimental_log.md), [architecture decisions](docs/ADR.md) and [starting-cache contract](docs/phase5-starting-cache.md).
 
 ## Run locally
 
@@ -9,12 +19,11 @@ Install Python 3.12 with uv and start PostgreSQL and the health API.
 ```sh
 uv sync --extra ingestion --frozen
 docker compose up --build -d
-uv run alembic upgrade head
 uv run pytest -q
 uv run ruff check src scripts eval migrations tests
 ```
 
-The API serves `/health` on port 8000. PostgreSQL listens on localhost port 5432. On this laptop Docker runs inside Ubuntu WSL. Run the Compose commands there. The parser and evaluation drivers run in the Python 3.12 project environment.
+Compose waits for PostgreSQL health, runs `alembic upgrade head` in the API container and starts Uvicorn after migration succeeds. The API serves `/health` on port 8000. PostgreSQL listens on localhost port 5432. On this laptop Docker runs inside Ubuntu WSL. Run the Compose commands there. The parser and evaluation drivers run in the Python 3.12 project environment.
 
 ## Reproduce Phase 1
 

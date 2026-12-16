@@ -1,0 +1,22 @@
+name: Offline checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
+      TIKTOKEN_CACHE_DIR: /tmp/veriheal-tiktoken
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --extra ingestion
+      - name: Prepare tokenizer assets
+        run: uv run --no-sync python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
+      - run: uv run --no-sync ruff check --no-cache src/ eval/ scripts/ tests/
+      - name: Verify frozen lock hashes
+        run: uv run --no-sync pytest -q -p no:cacheprovider tests/test_threshold_locks.py
+      - run: uv run --no-sync python -m pytest -q -p no:cacheprovider --basetemp=.pytest_tmp --tb=line
