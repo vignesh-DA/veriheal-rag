@@ -1,10 +1,14 @@
 """Offline tests for deterministic Phase 5 v1 corpus seeding."""
 
+import asyncio
 import hashlib
+import json
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from scripts.seed_phase5_v1 import build_seed_payload
+from scripts.phase5_starting_cache import attach_cache
+from scripts.seed_phase5_v1 import CACHE_TABLES, build_seed_payload, check_existing_cache, run
 
 
 def _workload():
@@ -62,3 +66,42 @@ def test_seed_payload_rejects_inconsistent_v1_corpus(mutate):
     mutate(workload)
     with pytest.raises(ValueError):
         build_seed_payload(workload)
+
+
+def test_starting_cache_dry_run_and_existing_state(tmp_path):
+    w = _workload()
+    w.update(query_ids=["a", "b"], queries=[{"query_id": q, "question": q} for q in ("a", "b")])
+    vec = w["base"]["chunks"][0]["embedding"]
+    common = {"as_of_date": "2017-10-04", "query_embedding": vec}
+    snapshot = {
+        "schema": "veriheal-starting-cache-v1", "document_sha256": w["base"]["document"]["sha256"],
+        "responses": [{**common, "query_id": "a", "answer_text": "synthetic",
+                       "hit_count": 1, "last_hit_at": "2017-10-04T00:00:00Z"}],
+        "claims": [{"query_id": "a", "claim_index": 0, "chunk_index": 0, "statement": "synthetic",
+                    "verbatim_quote": "source passage", "claim_embedding": vec, "structured_features": {},
+                    "calculation_json": None, "math_verified": None, "quote_exact_match": True, "nli_score": 1}],
+        "gaps": [{**common, "query_id": "b", "structured_features": {}, "top_rerank_score": -1}],
+    }
+    workload_path = tmp_path / "workload.json"
+    workload_path.write_text(json.dumps(w))
+    (tmp_path / "starting_cache.json").write_text(json.dumps(snapshot))
+    summary = asyncio.run(run(workload_path, dry_run=True))
+    assert (summary["responses"], summary["claims"], summary["gaps"]) == (1, 1, 1)
+    assert summary["status"] == "validated_only"
+    payload = attach_cache(build_seed_payload(w), w, snapshot)
+    assert attach_cache(build_seed_payload(w), w, snapshot) == payload
+    results = []
+    for _, key in CACHE_TABLES:
+        cursor = MagicMock()
+        cursor.mappings.return_value = payload[key]
+        results.append(cursor)
+    db = AsyncMock()
+    db.execute.side_effect = results
+    asyncio.run(check_existing_cache(db, payload))
+    results[0].mappings.return_value = []
+    db.execute.side_effect = results
+    with pytest.raises(ValueError, match="differs"):
+        asyncio.run(check_existing_cache(db, payload))
+    snapshot["claims"][0]["chunk_index"] = 999
+    with pytest.raises(ValueError, match="provenance"):
+        attach_cache(build_seed_payload(w), w, snapshot)

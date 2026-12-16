@@ -1,7 +1,6 @@
 """Seed the Phase 5 v1 corpus tenant deterministically from workload.json.
 
-This seeds the document/chunk corpus only. The Phase 5 workload currently carries no
-cached-response, claim, or gap rows; this script never reads Phase 3 answer traces.
+The CLI requires an independent v1 starting-cache export alongside the workload.
 """
 
 import argparse
@@ -10,6 +9,7 @@ import json
 import math
 import os
 import re
+import struct
 from datetime import date
 from pathlib import Path
 from uuid import uuid5
@@ -20,8 +20,17 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from scripts.index_rbi import TENANT
+from scripts.phase5_starting_cache import attach_cache
 from veriheal.config import Settings
-from veriheal.db.models import Chunk, DependencyEdge, Document, Tenant
+from veriheal.db.models import (
+    CachedResponse,
+    Chunk,
+    Claim,
+    DependencyEdge,
+    Document,
+    KnowledgeGap,
+    Tenant,
+)
 from veriheal.ingestion.version_manager import valid_geometry
 
 REPLAY_DATABASE = re.compile(r"veriheal_phase3_replay_[0-9a-f]{12}")
@@ -136,6 +145,29 @@ def build_seed_payload(workload):
     }
 
 
+CACHE_TABLES = ((CachedResponse, "responses"), (Claim, "claims"), (KnowledgeGap, "gaps"),
+                (DependencyEdge, "edges"))
+
+
+def comparable(row):
+    values = dict(row)
+    for key in ("query_embedding", "claim_embedding"):
+        if key in values:
+            values[key] = struct.pack("!1024f", *values[key])
+    return values
+
+
+async def check_existing_cache(db, payload):
+    for model, key in CACHE_TABLES:
+        expected = payload[key]
+        pk = next(iter(model.__table__.primary_key)).name
+        columns = list(expected[0]) if expected else [pk]
+        result = await db.execute(select(*(getattr(model, k) for k in columns)).where(model.tenant_id == TENANT))
+        actual = {row[pk]: comparable(row) for row in result.mappings()}
+        if actual != {row[pk]: comparable(row) for row in expected}:
+            raise ValueError(f"Existing v1 {key} differs from starting cache; refusing overwrite")
+
+
 async def seed_database(engine, payload):
     """Insert once; an existing non-identical tenant is a hard error, never overwritten."""
     async with engine.begin() as db:
@@ -170,12 +202,15 @@ async def seed_database(engine, payload):
                 or actual_chunks != expected_chunks
             ):
                 raise ValueError("Existing v1 tenant differs from workload; refusing overwrite")
+            await check_existing_cache(db, payload)
             return "already_seeded"
 
         await db.execute(insert(Tenant).values(payload["tenant"]))
         await db.execute(insert(Document).values(payload["document"]))
         await db.execute(insert(Chunk), payload["chunks"])
-        await db.execute(insert(DependencyEdge), payload["edges"])
+        for model, key in CACHE_TABLES:
+            if payload[key]:
+                await db.execute(insert(model), payload[key])
     return "seeded"
 
 
@@ -187,15 +222,17 @@ def database_url():
     return url
 
 
-async def run(workload_path, *, dry_run=False):
+async def run(workload_path, *, starting_cache=None, dry_run=False):
     workload = json.loads(Path(workload_path).read_bytes())
-    payload = build_seed_payload(workload)
+    path = Path(starting_cache) if starting_cache else Path(workload_path).with_name("starting_cache.json")
+    payload = attach_cache(build_seed_payload(workload), workload, json.loads(path.read_bytes()))
     summary = {
         "tenant_id": str(TENANT),
         "document_id": str(payload["document"]["doc_id"]),
         "document_sha256": payload["document"]["sha256"],
         "chunk_count": len(payload["chunks"]),
-        "cache_rows_included": False,
+        "cache_rows_included": True,
+        **{key: len(payload[key]) for key in ("responses", "claims", "gaps")},
         "dry_run": dry_run,
     }
     if dry_run:
@@ -212,9 +249,10 @@ async def run(workload_path, *, dry_run=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workload", type=Path, default=Path("data/processed/phase5/test_run_646c76c/workload.json"))
+    parser.add_argument("--starting-cache", type=Path, help="Defaults to starting_cache.json beside workload.json")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(asyncio.run(run(args.workload, dry_run=args.dry_run)), sort_keys=True))
+    print(json.dumps(asyncio.run(run(args.workload, starting_cache=args.starting_cache, dry_run=args.dry_run)), sort_keys=True))
 
 
 if __name__ == "__main__":
