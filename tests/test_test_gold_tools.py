@@ -175,3 +175,15 @@ def test_converter_rejects_duplicate_ids_and_wrong_row_count(tmp_path):
     _write_xlsx(workbook, rows)
     with pytest.raises(ValueError, match="Expected"):
         convert_test_gold(workbook, tmp_path / "short_gold.json", expected_count=2)
+
+
+def test_crosswalk_uses_statutory_headings_and_flags_unresolved_pointers():
+    from scripts.build_test_crosswalk import annex_index, references
+
+    annex = annex_index({7: "(iii) Para 8(4) - pricing policy"})
+    v2, v3 = references("8(4)", "fees?", annex, {35: 11})
+    assert "II(iii), p. 7" in v2 and "Para 35, p. 11" in v3
+    v2, v3 = references("7", "ambiguous question", annex, {25: 9, 26: 10})
+    assert v2.startswith("VERIFY_IN_REVIEW:")
+    assert v3.startswith("VERIFY_IN_REVIEW:")
+    assert references("8(4)", "fees?", {}, {})[1].startswith("VERIFY_IN_REVIEW:")

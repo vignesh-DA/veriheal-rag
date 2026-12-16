@@ -19,105 +19,94 @@ def read_pages(path):
     return pages
 
 
-def page_for_paragraph(pages, paragraph):
-    pattern = re.compile(rf"(?m)^\s*{re.escape(str(paragraph))}[.)]?\s")
+# Candidate paragraphs are statutory pointers, never staleness judgments.
+V3 = {
+    "5(1)": (11, 12, 13), "5(2)(i)": (14, 79, 80),
+    "6(1)": (22,), "6(1)(iv),(vii)": (22,), "6(1)(vi)-(x)": (22,),
+    "7": (25, 26, 27, 28, 29, 30), "7(2)": (26,),
+    "8(1),(3)": (32, 34), "8(4)": (35,), "8(5)": (36,), "9": (37, 38),
+    "11(1)": (40,), "11(1)-(3)": (40, 42, 43), "12(2)": (46,),
+    "16(1)": (67,), "16(2)-(3)": (68,), "16(4)-(5)": (69,), "16(6)": (70,),
+    "17": (74, 75), "10": (39,), "6(1),11,12": (22, 44, 50),
+}
+# Narrow a composite reference only on a distinctive topic.
+TOPICS = {
+    "6(1)(iv)": ("guarantee", "credit risk", "credit enhancement"),
+    "6(1)(vii)": ("cross-sell", "insurance"), "6(1)(xii)": ("replace", "replacement"),
+    "6(1)(xi)": ("deploy",), "11(4)": ("name", "brand"), "12(6)": ("disclaimer", "caveat"),
+    "8(1)(iii)": ("policy",), "8(3)": ("disburs", "released", "signatures"),
+    "11(1)(i)(a)": ("borrower identity", "borrower information"),
+    "11(1)(iii)(d)": ("monthly portfolio", "non-performing"),
+    "7(2)": ("lender's aggregate",),
+}
+V3_TOPICS = {
+    11: ("legal form",), 12: ("which certificate",), 25: ("leverage",),
+    27: ("one borrower owe across",), 28: ("single lender",), 29: ("maturity",),
+    32: ("policy",), 34: ("disburs", "released", "signatures"),
+    37: ("operates", "minimum", "trust", "cash transaction"),
+    38: ("holding period", "t plus", "remain", "t+1"),
+    43: ("annualized",), 44: ("name", "brand"), 50: ("disclaimer", "caveat"),
+    75: ("quarterly statement",), 22: ("replace", "deploy"),
+}
+
+
+def annex_index(pages):
+    items = {}
     for page, text in pages.items():
-        if pattern.search(text):
-            return page
-    return None
+        for item, clause in re.findall(r"(?m)^([a-i])\.\s+(\d+(?:\([a-z0-9]+\))*)\s", text):
+            items[clause] = f"Annex I({item}), p. {page}"
+        for item, clause in re.findall(r"(?m)^\(([ivx]+)\) Para (\d+(?:\([a-z0-9]+\))*)", text):
+            items[clause] = f"Annex II({item}), p. {page}"
+    return items
+
+
+def choose(candidates, topics, question):
+    if len(candidates) == 1:
+        return candidates[0]
+    matches = [c for c in candidates if any(term in question.casefold() for term in topics.get(c, ()))]
+    return matches[0] if len(matches) == 1 else None
+
+
+def references(section, question, annex, headings):
+    roots = {re.match(r"\d+", part)[0] for part in section.split(",") if re.match(r"\d+", part)}
+    related = [c for c in annex if re.match(r"\d+", c)[0] in roots]
+    if section in annex:
+        clause = section
+    else:
+        matches = [c for c in related if any(term in question.casefold() for term in TOPICS.get(c, ()))]
+        clause = matches[0] if len(matches) == 1 else None
+    if clause:
+        v2 = f"RBI Aug 2024 Circular, {annex[clause]} (MD para {clause})"
+    elif related or len(annex) != 15:
+        v2 = "VERIFY_IN_REVIEW: " + (", ".join(related) or "incomplete annex index")
+    else:
+        v2 = f"Underlying MD para {section}; no direct replacement in this circular."
+    candidates = V3.get(section, ())
+    chosen = choose(candidates, V3_TOPICS, question)
+    v3 = (
+        f"RBI Directions, 2025, Para {chosen}, p. {headings[chosen]}"
+        if chosen in headings and chosen is not None
+        else "VERIFY_IN_REVIEW: " + (", ".join(map(str, candidates)) or section)
+    )
+    return v2, v3
 
 
 def main():
+    annex = annex_index(read_pages(V2_PATH))
+    headings = {int(num): page for page, text in read_pages(V3_PATH).items()
+                for num in re.findall(r"(?m)^(\d+)\. [A-Za-z]", text)}
     rows = []
-    for line in QUERY_PATH.read_text(encoding="utf-8").splitlines():
-        source = json.loads(line)
-        rows.append({key: source.get(key) for key in ("query_id", "section", "page", "v1_page", "question")})
-
-    read_pages(V2_PATH)
-    v3_pages = read_pages(V3_PATH)
-    # Paragraph mapping is expressed by the statutory clause named by each question.
-    # v2 references identify the corresponding Annex item when one amended the 2017 clause.
-    amendments = {
-        "6(1)(iv)": ("I(a)", 3), "6(1)(vii)": ("I(b)", 3),
-        "7(2)": ("I(c)", 3), "8(1)(iii)": ("I(d)", 3),
-        "8(3)": ("I(e)", 4), "9": ("I(f)", 4),
-        "11(1)(i)(a)": ("I(g)", 5), "11(1)(iii)(d)": ("I(h)", 5),
-        "12(2)": ("I(i)", 5),
-    }
-    v3_sections = {
-        "5(1)": (11, 12, 13), "5(2)(i)": (14, 15, 16, 17, 18, 19),
-        "6(1)": (22,), "6(1)(iv),(vii)": (22,), "6(1)(vi)-(x)": (22,),
-        "7": (25, 26, 27, 28, 29, 30), "7(2)": (26,),
-        "8(1),(3)": (32, 34), "8(4)": (35,), "8(5)": (36,),
-        "9": (37, 38), "11(1)": (40,), "11(1)-(3)": (40, 42, 43),
-        "12(2)": (45, 46), "16(1)": (14,), "16(2)-(3)": (14, 15),
-        "16(4)-(5)": (16,), "16(6)": (19,), "17": (75,),
-        "10": (23, 24), "6(1),11,12": (22, 44, 45),
-    }
-    output = []
-    v2_changed = v2_unchanged = v3_mapped = 0
-    review_ids = []
-    for row in rows:
-        section, question = str(row["section"]), str(row["question"])
-        # Specific amended clauses are selected from the question wording.
-        q = question.casefold()
-        clause = None
-        for token in amendments:
-            if (token == "9" and any(word in q for word in ("escrow", "t represent", "t plus"))) or token in section:
-                clause = token
-        if section == "11(1)" and ("borrower information" in q or "borrower identity" in q):
-            clause = "11(1)(i)(a)"
-        if section == "11(1)" and ("monthly portfolio" in q or "non-performing" in q):
-            clause = "11(1)(iii)(d)"
-        if section == "8(1),(3)" and ("matching policy" in q or "select borrowers" in q):
-            clause = "8(3)"
-        if section == "9" and any(word in q for word in ("t plus", "holding period", "release borrower")):
-            clause = "9"
-
-        if clause in amendments:
-            item, pdf_page = amendments[clause]
-            v2_ref = f"RBI Aug 2024 Circular, Annex {item}, p. {pdf_page} (amends MD para {clause})"
-            v2_changed += 1
-        else:
-            v2_ref = f"Underlying MD para {section}; no direct replacement in this circular."
-            v2_unchanged += 1
-
-        candidates = v3_sections.get(section)
-        if candidates:
-            chosen = candidates[0]
-            if len(candidates) > 1:
-                # Resolve common multi-paragraph topics from the permitted question text.
-                selectors = {
-                    "escrow": 38, "holding period": 38, "t plus": 38,
-                    "aggregate exposure": 26, "leverage": 25, "borrower": 27,
-                    "loan run": 29, "disbursed": 75, "closed": 75,
-                    "outstanding": 75, "complaint": 75, "escrow breakdown": 75,
-                    "approval": 17, "validity": 17, "application": 14,
-                    "shareholding": 14, "transfer": 16, "address": 19,
-                    "borrower identity": 40, "portfolio": 40, "npa": 40,
-                    "fees": 35, "fixed fee": 35, "repayment": 35,
-                    "closed user": 36, "outsourced": 36, "affiliate": 36,
-                    "risk acknowledgement": 46, "capital loss": 46,
-                    "recovery": 46, "disclaimer": 50,
-                }
-                chosen = next((num for term, num in selectors.items() if term in q and num in candidates), chosen)
-            pdf_page = page_for_paragraph(v3_pages, chosen)
-            if pdf_page is None:
-                v3_ref = f"VERIFY_IN_REVIEW: Para {', '.join(map(str, candidates))}"
-                review_ids.append(row["query_id"])
-            else:
-                v3_ref = f"RBI (NBFC-P2P Lending Platform) Directions, 2025, Para {chosen}, p. {pdf_page}"
-                v3_mapped += 1
-        else:
-            v3_ref = f"VERIFY_IN_REVIEW: section {section}"
-            review_ids.append(row["query_id"])
-        output.append({"query_id": row["query_id"], "v2_reference": v2_ref, "v3_reference": v3_ref})
-
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in output), encoding="utf-8")
-    print(json.dumps({"rows": len(output), "unique_query_ids": len({r['query_id'] for r in output}),
-                      "v2_amended": v2_changed, "v2_unchanged": v2_unchanged,
-                      "v3_mapped": v3_mapped, "verify_in_review_query_ids": review_ids}, indent=2))
+    with QUERY_PATH.open(encoding="utf8") as stream:
+        for line in stream:
+            query = json.loads(line)
+            v2, v3 = references(query["section"], query["question"], annex, headings)
+            rows.append({"query_id": query["query_id"], "v2_reference": v2, "v3_reference": v3})
+    if len(rows) != 96 or len({r["query_id"] for r in rows}) != 96:
+        raise ValueError("Expected exactly 96 distinct query IDs")
+    OUTPUT_PATH.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf8")
+    for key in ("v2_reference", "v3_reference"):
+        flagged = sum(r[key].startswith("VERIFY_IN_REVIEW:") for r in rows)
+        print(f"{key}: matched={len(rows)-flagged} verify_in_review={flagged}")
 
 
 if __name__ == "__main__":

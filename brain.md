@@ -400,3 +400,7 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 - Built a 96-query statutory crosswalk from permitted query metadata and local RBI source text. The crosswalk records 31 amended and 65 unchanged 2024 references, 96 mapped 2025 references, and 0 VERIFY_IN_REVIEW entries. Generated the blank review workbook with all judgment cells empty.
 - Verification: Ruff passed for scripts/build_test_crosswalk.py and scripts/build_test_gold_review.py; pytest -q tests/test_test_gold_tools.py -p no:cacheprovider --tb=line returned 17 passed. No test answers, labels, predictions, or live API calls were used.
 
+
+### Phase 5 blind statutory pointers, revision 2
+
+The builder wrote 96 unique IDs to `data/review/phase5_test/test_crosswalk.jsonl`. For 2024 it resolved 79 references and flagged 17 for review. For 2025 it resolved 72 and flagged 24. These counts describe automated pointers only. Independent review starts in `RBI_test_gold_review_v2.xlsx`; the original workbook is preserved.
