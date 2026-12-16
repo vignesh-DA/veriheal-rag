@@ -109,6 +109,8 @@ async def repair(
                 )
                 answer = await generate(old.statement, docs) if docs else None
                 if answer is None:
+                    if telemetry is not None:
+                        telemetry["failure_stage"] = "generation" if docs else "retrieval"
                     status = "ABSTAINED"
                     continue
                 claim, embedding = answer
@@ -118,6 +120,8 @@ async def repair(
                     or not valid_geometry(src.page_numbers, src.bboxes)
                     or not quote_matches(claim.verbatim_quote, src.raw_text)
                 ):
+                    if telemetry is not None:
+                        telemetry["failure_stage"] = "verification"
                     status = "ABSTAINED"
                     continue
                 calc = claim.calculation
@@ -135,6 +139,8 @@ async def repair(
                 if (calc and not math_matches(calc, claim.verbatim_quote, claim.text)) or (
                     not calc and not tau_nli <= score <= 1
                 ):
+                    if telemetry is not None:
+                        telemetry["failure_stage"] = "verification" if calc else "nli"
                     status = "ABSTAINED"
                     continue
                 aid = uuid4()
@@ -261,7 +267,7 @@ async def recover_gap(engine, tenant, gap_id, answer):
 
 
 async def on_cache_request(
-    engine, tenant, as_of, question, embedding, *, tau_cache, generate, verifier, tau_nli
+    engine, tenant, as_of, question, embedding, *, tau_cache, generate, verifier, tau_nli, telemetry=None
 ):
     """On a cache miss, attempt lazy repair of the matching invalid response once."""
     from veriheal.healing.cache_graph import lookup
@@ -290,8 +296,15 @@ async def on_cache_request(
             )
         ).one_or_none()
     if candidate and extract_features(candidate.query_text) == extract_features(question):
+        repair_counts = {} if telemetry is not None else None
         await repair(
-            engine, tenant, "lazy", generate, verifier, tau_nli, requested=candidate.response_id
+            engine, tenant, "lazy", generate, verifier, tau_nli, requested=candidate.response_id,
+            telemetry=repair_counts,
         )
+        if telemetry is not None:
+            if "failure_stage" in repair_counts:
+                telemetry["failure_stage"] = repair_counts["failure_stage"]
+            telemetry["lazy_repair_triggered"] = bool(repair_counts["repaired"] + repair_counts["repair_failed"])
+            telemetry["lazy_repair_succeeded"] = bool(repair_counts["repaired"])
         return await lookup(engine, tenant, as_of, question, embedding, tau_cache=tau_cache)
     return None

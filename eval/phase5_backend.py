@@ -329,7 +329,7 @@ class Backend:
         self._active_update = update_record
         return run_database_task(apply())
 
-    async def _recover_open_gap(self, question):
+    async def _recover_open_gap(self, question, *, telemetry=None):
         if self.claim_verifier is None:
             return False
         async with self.engine.connect() as db:
@@ -362,9 +362,14 @@ class Backend:
                         .order_by(Chunk.chunk_id)
                     )
                 ).mappings().all()
+            if telemetry is not None:
+                telemetry["gap_recovery_triggered"] = True
+                telemetry["failure_stage"] = "generation" if docs else "retrieval"
             generated = await self.generator(current_gap.query_text, docs) if docs else None
             if generated is None:
                 return None
+            if telemetry is not None:
+                telemetry["failure_stage"] = "verification"
             claim, claim_vector = generated
             source = next((doc for doc in docs if str(doc.chunk_id) == claim.source_id), None)
             if (
@@ -397,7 +402,10 @@ class Backend:
         row = self.query_rows[query_id]
         before = self.usage()
         timings = {}
-        telemetry = {"lazy_repair_triggered": False, "lazy_repair_succeeded": False}
+        telemetry = {
+            "lazy_repair_triggered": False, "lazy_repair_succeeded": False,
+            "gap_recovery_triggered": False, "gap_recovery_succeeded": False,
+        }
         start = time.perf_counter()
         from veriheal.healing.cache_graph import query_cache
 
@@ -418,16 +426,14 @@ class Backend:
             query_vector = self.encoder.encode(
                 [row["question"]], prompt_name="query", normalize_embeddings=True
             )[0]
-            recovered = run_database_task(self._recover_open_gap(row["question"]))
-            telemetry["lazy_repair_triggered"] = bool(recovered)
-            telemetry["lazy_repair_succeeded"] = bool(recovered)
+            recovered = run_database_task(self._recover_open_gap(row["question"], telemetry=telemetry))
+            telemetry["gap_recovery_succeeded"] = bool(recovered)
             if recovered:
                 self._refresh_mapping()
                 result = run_database_task(
                     query_cache(
                         self.engine, self.tenant, self.as_of, row["question"], self.encoder,
                         tau_cache=self.thresholds["tau_cache"],
-                        telemetry=telemetry,
                     )
                 )
             else:
@@ -442,13 +448,14 @@ class Backend:
                         generate=self.generator,
                         verifier=self.nli,
                         tau_nli=self.thresholds["tau_nli"],
+                        telemetry=telemetry,
                     )
                 )
         elapsed = (time.perf_counter() - start) * 1000
         telemetry.update(
             cache_hit=hit,
             abstained=result is None,
-            failure_stage="generation_or_verification" if result is None and not hit else None,
+            failure_stage=telemetry.get("failure_stage", "unknown") if result is None else None,
             cache_lookup_timings=timings,
         )
         after = self.usage()
