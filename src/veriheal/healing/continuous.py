@@ -1,6 +1,7 @@
 """Transactional change discovery and selective invalidation on corpus publication."""
 
 import asyncio
+import time
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -23,7 +24,11 @@ class Healing:
         # Explicit authority reference for standalone amendments.
         self.supersedes = set(supersedes)
 
-    async def __call__(self, db, tenant, doc, old, version):
+    async def __call__(self, db, tenant, doc, old, version, *, telemetry=None):
+        started = time.perf_counter()
+        if telemetry is not None:
+            telemetry.update(candidates_retrieved=0, contradicted=0, supported=0, uncertain=0,
+                             reverse_retrieval_ms=0.0, nli_triage_ms=0.0)
         async def chunks(did):
             return (
                 (
@@ -84,14 +89,23 @@ class Healing:
             if c.kind not in ("INSERTED", "MODIFIED"):
                 continue
             chunk = c.after
+            reverse_started = time.perf_counter()
             matches = await reverse(db, tenant, doc.domain, chunk, self.k)
+            if telemetry is not None:
+                telemetry["candidates_retrieved"] += len(matches)
+                telemetry["reverse_retrieval_ms"] += (time.perf_counter() - reverse_started) * 1000
             valid = [r for r in matches if r["collection"] == "VALID" and r["id"] not in affected]
+            nli_started = time.perf_counter()
             scores = await asyncio.to_thread(
                 self.nli.predict, [(chunk.raw_text, r["body"]) for r in valid]
             )
+            if telemetry is not None:
+                telemetry["nli_triage_ms"] += (time.perf_counter() - nli_started) * 1000
             for r, s in zip(valid, scores, strict=True):
                 reason = contradiction(chunk.raw_text, r["body"], s, self.tau_contra)
                 if reason:
+                    if telemetry is not None:
+                        telemetry["contradicted"] += 1
                     sources = (
                         await db.execute(
                             select(Document.doc_id, Document.effective_date)
@@ -120,6 +134,11 @@ class Healing:
                         "SUPERSEDES" if newer else "CONTRADICTS",
                         float(s["contradiction"]),
                     )
+                elif telemetry is not None:
+                    if s["entailment"] > max(s["neutral"], s["contradiction"]):
+                        telemetry["supported"] += 1
+                    else:
+                        telemetry["uncertain"] += 1
             for r in matches:
                 if r["collection"] == "STALE":
                     await edge(chunk.chunk_id, r["id"], "CLAIM", "SUPERSEDES", float(r["score"]))
@@ -181,3 +200,5 @@ class Healing:
             )
             .values(corpus_version=version + 1)
         )
+        if telemetry is not None:
+            telemetry["healing_ms"] = (time.perf_counter() - started) * 1000

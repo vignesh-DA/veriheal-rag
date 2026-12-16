@@ -1,6 +1,8 @@
 """VeriHealBench adapter for the Phase 4 publication and repair workers."""
 
 import time
+from functools import partial
+from typing import Any
 
 from sqlalchemy import select
 
@@ -26,6 +28,7 @@ async def replay_publication(
     verifier,
     supersedes=(),
     high_risk=(),
+    telemetry: dict[str, Any] | None = None,
 ):
     """Return experiment query IDs invalidated by publication, before selective repair."""
     table = CachedResponse
@@ -46,11 +49,13 @@ async def replay_publication(
         supersedes=supersedes,
     )
     started = time.perf_counter()
-    await publish(engine, tenant, staged_doc, expected_version=version, healing=healing)
+    await publish(engine, tenant, staged_doc, expected_version=version, healing=partial(healing, telemetry=telemetry))
     publication_ms = (time.perf_counter() - started) * 1000
     async with engine.connect() as db:
         retired = before - set((await db.scalars(active)).all())
     await repair(
-        engine, tenant, policy, generate, verifier, thresholds["tau_nli"], high_risk=high_risk
+        engine, tenant, policy, generate, verifier, thresholds["tau_nli"], high_risk=high_risk, telemetry=telemetry
     )
+    if telemetry is not None:
+        telemetry["publication_ms"] = publication_ms
     return {q for q, rid in response_ids.items() if rid in retired}, publication_ms

@@ -296,7 +296,9 @@ class Backend:
 
         return run_database_task(check())
 
-    def heal(self, update_record, policy, k):
+    def heal(self, update_record, policy, k, *, telemetry=None):
+        self.last_heal_telemetry = {} if telemetry is None else telemetry
+
         async def apply():
             doc, chunks = _update_payload(update_record)
             async with self.engine.connect() as db:
@@ -320,6 +322,7 @@ class Backend:
                 verifier=self.nli,
                 supersedes=update_record.get("supersedes", ()),
                 high_risk=update_record.get("high_risk", ()),
+                telemetry=self.last_heal_telemetry,
             )
             return changed
 

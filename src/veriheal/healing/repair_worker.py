@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+import time
 from uuid import uuid4
 
 from sqlalchemy import func, insert, select, update
@@ -32,9 +33,12 @@ def scheduled(policy, rows, requested=None, high_risk=()):
 
 
 async def repair(
-    engine, tenant, policy, generate, verifier, tau_nli, *, requested=None, high_risk=()
+    engine, tenant, policy, generate, verifier, tau_nli, *, requested=None, high_risk=(), telemetry=None
 ):
     """generate(statement, active candidate rows) returns (AtomicClaim, embedding) or None."""
+    repair_started = time.perf_counter()
+    if telemetry is not None:
+        telemetry.update(repaired=0, repair_failed=0, invalidated_only=0)
     async with engine.begin() as db:
         version = await fence(db, tenant)
         pending = (
@@ -44,7 +48,10 @@ async def repair(
                 )
             )
         ).all()
-        for rid in scheduled(policy, pending, requested, high_risk):
+        selected = scheduled(policy, pending, requested, high_risk)
+        if telemetry is not None:
+            telemetry["invalidated_only"] = len(pending) - len(selected)
+        for rid in selected:
             response = (
                 (
                     await db.execute(
@@ -180,6 +187,10 @@ async def repair(
                     invalid_at=None if status == "VALID" else func.clock_timestamp(),
                 )
             )
+            if telemetry is not None:
+                telemetry["repaired" if status == "VALID" else "repair_failed"] += 1
+    if telemetry is not None:
+        telemetry["repair_ms"] = (time.perf_counter() - repair_started) * 1000
 
 
 async def recover_gap(engine, tenant, gap_id, answer):
