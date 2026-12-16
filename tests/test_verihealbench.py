@@ -55,7 +55,17 @@ class FixtureCache:
         }
 
 
-def test_paired_replay_and_report(tmp_path):
+@pytest.mark.parametrize("instrumented", [True, False])
+def test_paired_replay_and_report(tmp_path, instrumented):
+    class Instrumented(FixtureCache):
+        def heal(self, update, policy, k):
+            self.last_heal_telemetry = {"candidates_retrieved": 3}
+            return super().heal(update, policy, k)
+
+        def ask(self, q):
+            result = super().ask(q)
+            return dict(result, telemetry={"cache_hit": result["cache_hit"]})
+
     run = tmp_path / "traces"
     w = {
         "query_ids": ["q"],
@@ -79,7 +89,7 @@ def test_paired_replay_and_report(tmp_path):
         "hardware": "fixture",
         "mocked": True,
     }
-    evaluate(w, gold, FixtureCache, run, meta)
+    evaluate(w, gold, Instrumented if instrumented else FixtureCache, run, meta)
     factory = Mock(side_effect=AssertionError("unexpected replay"))
     evaluate(w, gold, factory, run, meta)
     for system, policy, k in conditions():
@@ -87,6 +97,11 @@ def test_paired_replay_and_report(tmp_path):
             json.loads(s) for s in (run / f"{system}-{policy}-{k}.jsonl").read_text().splitlines()
         ]
         assert [r["kind"] for r in rows] == ["update", "traffic", "traffic", "audit"]
+        assert rows[0].get("telemetry") == (
+            {"candidates_retrieved": 3} if instrumented and system == "VeriHeal" else None
+        )
+        for row in rows[1:]:
+            assert row.get("telemetry") == ({"cache_hit": row["hit"]} if instrumented else None)
         assert rows[1]["stale_served"] == (system == "B1")
     with pytest.raises(ValueError, match="Fixture"):
         report(run, tmp_path / "paper_artifacts")

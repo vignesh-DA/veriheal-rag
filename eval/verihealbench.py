@@ -241,8 +241,10 @@ def evaluate(workload, gold, factory, root, metadata, *, max_api_calls=0):
                     version = update["version"]
                     before = backend.snapshot()
                     usage = dict(backend.usage())
+                    update_metrics = None
                     if system == "VeriHeal":
                         changed = set(backend.heal(update, policy, k))
+                        update_metrics = getattr(backend, "last_heal_telemetry", None)
                     else:
                         backend.activate(update)
                         if system == "B1":
@@ -267,6 +269,7 @@ def evaluate(workload, gold, factory, root, metadata, *, max_api_calls=0):
                     emit(
                         {
                             "kind": "update",
+                            **({"telemetry": update_metrics} if update_metrics is not None else {}),
                             "version": version,
                             "invalidated": sorted(changed),
                             "unreviewed_cached": sorted(
@@ -298,6 +301,7 @@ def evaluate(workload, gold, factory, root, metadata, *, max_api_calls=0):
                             emit(
                                 {
                                     "kind": kind,
+                                    **({"telemetry": result["telemetry"]} if "telemetry" in result else {}),
                                     "version": version,
                                     "query_id": q,
                                     "answer": answer,
