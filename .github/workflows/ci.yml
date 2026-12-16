@@ -17,6 +17,7 @@ jobs:
       - name: Prepare tokenizer assets
         run: uv run --no-sync python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
       - run: uv run --no-sync ruff check --no-cache src/ eval/ scripts/ tests/
+      - run: uv run --no-sync python -m scripts.verify_release_artifacts
       - name: Verify frozen lock hashes
         run: uv run --no-sync pytest -q -p no:cacheprovider tests/test_threshold_locks.py
       - run: uv run --no-sync python -m pytest -q -p no:cacheprovider --basetemp=.pytest_tmp --tb=line
