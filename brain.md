@@ -404,3 +404,10 @@ Verified the workbook against the frozen f580c80 snapshot and exported review_ro
 ### Phase 5 blind statutory pointers, revision 2
 
 The builder wrote 96 unique IDs to `data/review/phase5_test/test_crosswalk.jsonl`. For 2024 it resolved 79 references and flagged 17 for review. For 2025 it resolved 72 and flagged 24. These counts describe automated pointers only. Independent review starts in `RBI_test_gold_review_v2.xlsx`; the original workbook is preserved.
+### Phase 4 PostgreSQL exit verification (2026-12-16)
+
+On feature commit `1a6e750`, the dedicated local `veriheal_phase3a_test` database was verified at Alembic head `002` with pgvector `1.0.0`. The initial Windows connection was refused and a temporary relay attempt closed unexpectedly. Keeping Ubuntu WSL running restored localhost access. The final command `python -m pytest -q -rs -p no:cacheprovider --tb=line tests/test_phase4.py tests/test_phase5_components.py::test_postgres_backend_factory_isolates_tenant_and_implements_contract` returned **6 passed in 6.70s**, zero failures and zero skips. Generation was mocked throughout.
+
+### Phase 5 frozen starting-cache export and preflight
+
+The r50 and r100 exports have identical SHA-256 `fa2e2e6f8326a31c9a51cdac8cf4fc3f531627f0101be2b94d4622a1e3a67726`. Each covers 96 queries with 38 cached responses, 38 claims and 58 open gaps. No warm-up or live AiCredits calls were used. Both zero-cap preflights passed frozen artifacts, offline tokenizer, replay database revision and starting-cache validation. Both returned exit 1 for missing gold.json and reviewed_metadata.json; the budget dry-run remains pending. Two seed invocations against the isolated replay database ending in fa2e2e6f8326 failed with psycopg.InterfaceError on the Windows ProactorEventLoop. Database seed idempotency is unverified.
