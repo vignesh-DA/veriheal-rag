@@ -32,6 +32,7 @@ from veriheal.db.models import (
     Tenant,
 )
 from veriheal.ingestion.version_manager import valid_geometry
+from veriheal.phase5_cli import configure_event_loop
 
 REPLAY_DATABASE = re.compile(r"veriheal_phase3_replay_[0-9a-f]{12}")
 HASH = re.compile(r"[0-9a-f]{64}")
@@ -247,6 +248,7 @@ async def run(workload_path, *, starting_cache=None, dry_run=False):
 
 
 def main():
+    configure_event_loop()
     parser = argparse.ArgumentParser()
     parser.add_argument("--workload", type=Path, default=Path("data/processed/phase5/test_run_646c76c/workload.json"))
     parser.add_argument("--starting-cache", type=Path, help="Defaults to starting_cache.json beside workload.json")

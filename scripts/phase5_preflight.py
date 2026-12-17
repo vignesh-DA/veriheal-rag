@@ -15,6 +15,7 @@ from eval.verihealbench import verify_b3_lock
 from scripts.seed_phase5_v1 import database_url
 from scripts.seed_phase5_v1 import run as validate_seed
 from scripts.verify_release_artifacts import ROOT, verify_files, verify_tokenizer
+from veriheal.phase5_cli import configure_event_loop
 
 
 def check_database():
@@ -76,6 +77,7 @@ def preflight(run_dir, cap):
 
 
 if __name__ == "__main__":
+    configure_event_loop()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--max-api-calls", type=int, required=True)

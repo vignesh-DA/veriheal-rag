@@ -411,3 +411,7 @@ On feature commit `1a6e750`, the dedicated local `veriheal_phase3a_test` databas
 ### Phase 5 frozen starting-cache export and preflight
 
 The r50 and r100 exports have identical SHA-256 `fa2e2e6f8326a31c9a51cdac8cf4fc3f531627f0101be2b94d4622a1e3a67726`. Each covers 96 queries with 38 cached responses, 38 claims and 58 open gaps. No warm-up or live AiCredits calls were used. Both zero-cap preflights passed frozen artifacts, offline tokenizer, replay database revision and starting-cache validation. Both returned exit 1 for missing gold.json and reviewed_metadata.json; the budget dry-run remains pending. Two seed invocations against the isolated replay database ending in fa2e2e6f8326 failed with psycopg.InterfaceError on the Windows ProactorEventLoop. Database seed idempotency is unverified.
+
+### Phase 5 Windows replay seed verification (2026-12-17)
+
+With the Windows selector loop enabled, two consecutive seed CLI processes used the verified `preflight_r50/starting_cache.json` (SHA-256 `fa2e2e6f8326a31c9a51cdac8cf4fc3f531627f0101be2b94d4622a1e3a67726`) against `veriheal_phase3_replay_fa2e2e6f8326`. The first returned `seeded` and the second returned `already_seeded` after verifying existing rows. Both reported 78 chunks, 38 responses, 38 claims and 58 open gaps. Both benchmarks remain paused pending human-reviewed gold and metadata (0/192 filled). Zero live AiCredits calls.

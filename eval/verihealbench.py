@@ -11,6 +11,7 @@ from pathlib import Path
 
 from veriheal.experiments import fingerprint
 from veriheal.generation import ApiCallBudgetExceeded
+from veriheal.phase5_cli import configure_event_loop
 
 MAX_B3_THRESHOLD = math.nextafter(1.0, math.inf)
 
@@ -342,6 +343,7 @@ def evaluate(workload, gold, factory, root, metadata, *, max_api_calls=0):
 
 
 if __name__ == "__main__":
+    configure_event_loop()
     parser = argparse.ArgumentParser()
     for key in ("workload", "gold", "metadata", "backend", "out"):
         parser.add_argument("--" + key, required=True)

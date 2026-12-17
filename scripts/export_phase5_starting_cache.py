@@ -13,6 +13,7 @@ from sqlalchemy.engine import make_url
 from scripts.index_rbi import AS_OF, TENANT
 from scripts.phase5_starting_cache import attach_cache
 from scripts.seed_phase5_v1 import REPLAY_DATABASE, build_seed_payload, database_url
+from veriheal.phase5_cli import configure_event_loop
 
 REPLAY = "f580c80aa724d846cf4c8949686b09f9dd9894d4"
 INDEX = Path("data/processed/phase3/replays") / REPLAY / "seed.jsonl"
@@ -283,6 +284,7 @@ def publish(args, workload, snapshot):
 
 
 def main():
+    configure_event_loop()
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     for name in ("from-db", "from-frozen", "warmup"):
